@@ -18,7 +18,7 @@ export default async function FeaturedProducts() {
   }
 
   return (
-    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
       {featuredProducts.map((product, index) => (
         <div 
           key={product.id} 
