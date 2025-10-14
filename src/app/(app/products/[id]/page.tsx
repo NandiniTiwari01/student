@@ -1,7 +1,4 @@
 
-'use client';
-
-import { useState, useEffect, useTransition } from 'react';
 import { getProductById, getUserById } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -12,8 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
-import { Star, Loader2 } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
 import type { Product, User } from '@/lib/types';
 import SimilarProducts from '@/components/products/similar-products';
 
@@ -30,64 +25,15 @@ const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
   );
 
-export default function ProductDetailPage({ params: { id } }: { params: { id: string } }) {
-  const [product, setProduct] = useState<Product | null | undefined>(undefined);
-  const [seller, setSeller] = useState<User | null | undefined>(undefined);
-  const [isPending, startTransition] = useTransition();
-  
-  useEffect(() => {
-    startTransition(async () => {
-        const fetchedProduct = await getProductById(id);
-        setProduct(fetchedProduct);
-        if (fetchedProduct) {
-            const fetchedSeller = await getUserById(fetchedProduct.sellerId);
-            setSeller(fetchedSeller);
-        } else {
-            setProduct(null); // Explicitly set to null if not found
-        }
-    });
-  }, [id]);
+export default async function ProductDetailPage({ params: { id } }: { params: { id: string } }) {
+  const product = await getProductById(id);
 
-
-  if (isPending || product === undefined) {
-    return (
-        <PageTransitionWrapper className="container py-10">
-            <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
-                <Skeleton className="aspect-square md:aspect-auto md:h-full w-full max-h-[500px] rounded-lg" />
-                <div className="space-y-6">
-                    <div className="space-y-4">
-                        <Skeleton className="h-6 w-24" />
-                        <Skeleton className="h-10 w-3/4" />
-                        <Skeleton className="h-8 w-1/3" />
-                    </div>
-                    <Skeleton className="h-24 w-full" />
-                    <Skeleton className="h-12 w-full" />
-                     <Card>
-                        <CardHeader>
-                            <CardTitle><Skeleton className="h-6 w-1/3" /></CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="flex items-center gap-4">
-                                <Skeleton className="h-12 w-12 rounded-full" />
-                                <div className="space-y-2 flex-1">
-                                    <Skeleton className="h-5 w-2/4" />
-                                    <Skeleton className="h-4 w-1/4" />
-                                    <Skeleton className="h-4 w-1/3" />
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-        </PageTransitionWrapper>
-    );
-  }
-
-  if (product === null) {
+  if (!product) {
     notFound();
   }
+  
+  const seller = await getUserById(product.sellerId);
 
-  // Check if imageId is a full URL. If not, find it in placeholders.
   const isUrl = product.imageId.startsWith('http');
   const image = isUrl ? null : PlaceHolderImages.find(img => img.id === product.imageId);
   const imageUrl = isUrl ? product.imageId : image?.imageUrl;
@@ -110,7 +56,7 @@ export default function ProductDetailPage({ params: { id } }: { params: { id: st
               className="object-contain"
               data-ai-hint={image?.imageHint || 'product image'}
             />
-          ) : <div className="bg-muted w-full h-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground"/></div>}
+          ) : <div className="bg-muted w-full h-full flex items-center justify-center text-muted-foreground">Image not available</div>}
         </div>
         <div className="space-y-6">
           <div className="space-y-2">
