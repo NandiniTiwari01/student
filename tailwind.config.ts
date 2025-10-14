@@ -115,7 +115,7 @@ export default {
         },
         'border-glow': {
           '0%, 100%': { boxShadow: '0 0 15px 0px hsl(var(--primary) / 0.2)' },
-          '50%': { boxShadow: '0 0 30px 10px hsl(var(--primary) / 0.3)' }
+          '50%': { boxShadow: '0 0 30px 10px hsl(var(--primary) / 0.4)' }
         },
         'gradient-shift': {
           '0%, 100%': { 'background-position': '0% 50%' },
@@ -127,7 +127,7 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in-up': 'fade-in-up 0.5s ease-out forwards',
         'pulse-glow': 'pulse-glow 2.5s infinite',
-        'border-glow': 'border-glow 4s ease-in-out infinite',
+        'border-glow': 'border-glow 8s ease-in-out infinite',
         'gradient-shift': 'gradient-shift 15s ease infinite'
       },
       backgroundSize: {
