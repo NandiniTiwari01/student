@@ -1,0 +1,27 @@
+import { getProducts } from '@/lib/data';
+import ProductCard from './product-card';
+
+export default async function FeaturedProducts() {
+  const allProducts = await getProducts();
+  // Show the 4 most recent, unsold products
+  const featuredProducts = allProducts
+    .filter(p => !p.isSold)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, 4);
+
+  if (featuredProducts.length === 0) {
+    return (
+        <div className="text-center mt-8 text-muted-foreground">
+            No featured products available at the moment.
+        </div>
+    )
+  }
+
+  return (
+    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {featuredProducts.map((product) => (
+        <ProductCard key={product.id} product={product} />
+      ))}
+    </div>
+  );
+}

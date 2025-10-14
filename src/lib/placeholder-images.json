@@ -1,3 +1,88 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "product-textbook",
+      "description": "A pile of textbooks",
+      "imageUrl": "https://picsum.photos/seed/product1/600/400",
+      "imageHint": "book science"
+    },
+    {
+      "id": "product-laptop",
+      "description": "A modern laptop on a desk",
+      "imageUrl": "https://picsum.photos/seed/product2/600/400",
+      "imageHint": "laptop computer"
+    },
+    {
+      "id": "product-chair",
+      "description": "A comfortable office chair",
+      "imageUrl": "https://picsum.photos/seed/product3/600/400",
+      "imageHint": "chair furniture"
+    },
+    {
+      "id": "product-hoodie",
+      "description": "A stylish hoodie",
+      "imageUrl": "https://picsum.photos/seed/product4/600/400",
+      "imageHint": "hoodie clothing"
+    },
+    {
+      "id": "product-lamp",
+      "description": "A desk lamp",
+      "imageUrl": "https://picsum.photos/seed/product5/600/400",
+      "imageHint": "lamp light"
+    },
+    {
+      "id": "product-bike",
+      "description": "A city bike",
+      "imageUrl": "https://picsum.photos/seed/product6/600/400",
+      "imageHint": "bicycle bike"
+    },
+    {
+      "id": "product-headphones",
+      "description": "Wireless headphones",
+      "imageUrl": "https://picsum.photos/seed/product7/600/400",
+      "imageHint": "headphones music"
+    },
+    {
+      "id": "product-backpack",
+      "description": "A sturdy backpack",
+      "imageUrl": "https://picsum.photos/seed/product8/600/400",
+      "imageHint": "backpack travel"
+    },
+    {
+      "id": "avatar1",
+      "description": "Avatar 1",
+      "imageUrl": "https://picsum.photos/seed/avatar1/200",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "avatar2",
+      "description": "Avatar 2",
+      "imageUrl": "https://picsum.photos/seed/avatar2/200",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "avatar3",
+      "description": "Avatar 3",
+      "imageUrl": "https://picsum.photos/seed/avatar3/200",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "avatar4",
+      "description": "Avatar 4",
+      "imageUrl": "https://picsum.photos/seed/avatar4/200",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "avatar5",
+      "description": "Avatar 5",
+      "imageUrl": "https://picsum.photos/seed/avatar5/200",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "avatar6",
+      "description": "Avatar 6",
+      "imageUrl": "https://picsum.photos/seed/avatar6/200",
+      "imageHint": "person portrait"
+    }
+  ]
 }

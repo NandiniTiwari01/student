@@ -1,0 +1,152 @@
+'use client';
+
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
+import { useTransition } from 'react';
+import { Loader2 } from 'lucide-react';
+import type { User } from '@/lib/types';
+import { AVATARS } from '@/lib/constants';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
+
+const formSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters.'),
+  college: z.string().min(3, 'College name is required.'),
+  phone: z.string().regex(/^\d{10,15}$/, 'Please enter a valid phone number (10-15 digits).'),
+  avatar: z.string().min(1, 'Please select an avatar.'),
+});
+
+interface ProfileFormProps {
+  user: User;
+}
+
+export default function ProfileForm({ user }: ProfileFormProps) {
+  const { toast } = useToast();
+  const [isPending, startTransition] = useTransition();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: user.name || '',
+      college: user.college || '',
+      phone: user.phone || '',
+      avatar: user.avatar || '',
+    },
+  });
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    startTransition(() => {
+      // Mock update action
+      console.log('Updating profile with:', values);
+      toast({
+        title: 'Profile Updated',
+        description: 'Your information has been saved successfully.',
+      });
+    });
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Display Name</FormLabel>
+              <FormControl>
+                <Input placeholder="Your Name" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="college"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>College Name</FormLabel>
+              <FormControl>
+                <Input placeholder="Your College/University" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="phone"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>WhatsApp Number</FormLabel>
+              <FormControl>
+                <Input type="tel" placeholder="1234567890" {...field} />
+              </FormControl>
+              <FormDescription>
+                Used for buyers to contact you. No country code needed.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="avatar"
+          render={({ field }) => (
+            <FormItem className="space-y-3">
+              <FormLabel>Select Avatar</FormLabel>
+              <FormControl>
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  className="grid grid-cols-3 sm:grid-cols-6 gap-4"
+                >
+                  {AVATARS.map((avatarConst) => {
+                    const avatarImg = PlaceHolderImages.find(p => p.id === avatarConst.id);
+                    return (
+                      <FormItem key={avatarConst.id}>
+                        <FormControl>
+                          <RadioGroupItem value={avatarConst.id} className="sr-only" />
+                        </FormControl>
+                        <FormLabel className={cn(
+                          "cursor-pointer rounded-full border-4 border-transparent ring-2 ring-transparent transition-all",
+                          field.value === avatarConst.id && "ring-primary"
+                        )}>
+                          <div className="relative h-20 w-20 overflow-hidden rounded-full">
+                            {avatarImg && <Image src={avatarImg.imageUrl} alt={avatarConst.name} fill className="object-cover" data-ai-hint={avatarImg.imageHint}/>}
+                          </div>
+                        </FormLabel>
+                      </FormItem>
+                    )
+                  })}
+                </RadioGroup>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <Button type="submit" disabled={isPending} className="w-full">
+          {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          Save Changes
+        </Button>
+      </form>
+    </Form>
+  );
+}
