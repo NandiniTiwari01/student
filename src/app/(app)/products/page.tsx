@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useTransition } from 'react';
@@ -10,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { PRODUCT_CATEGORIES } from '@/lib/constants';
 import { Search, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 export default function AllProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -84,8 +86,12 @@ export default function AllProductsPage() {
         </div>
       ) : filteredProducts.length > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {filteredProducts.map((product, index) => (
+            <div key={product.id} className={cn(
+              index % 2 !== 0 && "xl:mt-8"
+            )}>
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
       ) : (
