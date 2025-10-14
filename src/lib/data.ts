@@ -13,7 +13,7 @@ export async function addProduct(productData: any, user: User) {
   if (!imageFile) {
     throw new Error('Product image is missing.');
   }
-  if (!user || !user.id || !user.name || !user.phone) {
+  if (!user || !user.id || !user.name) {
     throw new Error('User data is incomplete. Please update your profile.');
   }
 
@@ -137,23 +137,28 @@ export async function getUserById(id: string): Promise<User | undefined> {
         .from('profiles')
         .select('*')
         .eq('id', id)
-        .single();
+        .maybeSingle(); // Use maybeSingle() to avoid error on no-rows
     
-    if (profileError || !profileData) {
-        console.error('Error fetching profile:', profileError?.message || 'No profile data found.');
+    if (profileError) {
+        console.error('Error fetching profile:', profileError.message);
+        return undefined;
+    }
+
+    if (!profileData) {
+        console.warn(`No profile found for user ID: ${id}`);
         return undefined;
     }
 
     // This is a huge assumption. In a real app, you get the user from auth.
-    const mockEmail = `${profileData.display_name?.split(' ').join('.').toLowerCase()}@example.com`;
+    const mockEmail = `${profileData.display_name?.split(' ').join('.').toLowerCase() || 'user'}@example.com`;
 
     return {
         id: profileData.id,
         name: profileData.display_name || 'Unknown User',
         email: mockEmail, // Cannot get email from profiles table reliably
-        college: 'Some College', // This info should be in profiles table
-        phone: profileData.phone_number,
-        avatar: 'avatar1', // Hardcoded
+        college: profileData.college || 'Some College',
+        phone: profileData.phone_number || '',
+        avatar: profileData.avatar || 'avatar1',
         reviews: [], // Cannot implement this
         avgRating: 0, // Cannot implement this
         isAdmin: profileData.role === 'admin'
