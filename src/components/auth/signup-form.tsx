@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -48,7 +49,7 @@ export function SignupForm() {
     startTransition(async () => {
       let phone = values.phone;
       if (!phone.startsWith('+91')) {
-          phone = '+91' + phone;
+          phone = '+91' + phone.replace(/^\+?91/, '');
       }
         
       const { data, error } = await supabase.auth.signUp({
