@@ -114,8 +114,8 @@ export default {
           },
         },
         'border-glow': {
-          '0%, 100%': { boxShadow: '0 0 10px 0px hsl(var(--primary) / 0.1)' },
-          '50%': { boxShadow: '0 0 20px 5px hsl(var(--primary) / 0.2)' }
+          '0%, 100%': { boxShadow: '0 0 15px 0px hsl(var(--primary) / 0.2)' },
+          '50%': { boxShadow: '0 0 30px 10px hsl(var(--primary) / 0.3)' }
         },
         'gradient-shift': {
           '0%, 100%': { 'background-position': '0% 50%' },
