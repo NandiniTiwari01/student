@@ -1,3 +1,4 @@
+
 import type { Product, User, Review } from './types';
 import { supabase } from './supabaseClient';
 import { PlaceHolderImages } from './placeholder-images';
@@ -125,15 +126,12 @@ export async function getProductById(id: string): Promise<Product | undefined> {
 }
 
 export async function getUsers(): Promise<User[]> {
-    console.warn("getUsers function is not fully implemented for Supabase.");
-    // This requires joining profiles with auth.users to get email which is complex
+    // This is not implemented and will return an empty array.
     return [];
 }
 
 export async function getUserById(id: string): Promise<User | undefined> {
-  console.warn("getUserById function is not fully implemented for Supabase.");
-  // This is a partial implementation and will likely fail.
-  // I cannot correctly implement the logic for reviews and avgRating.
+  // This is a partial implementation.
   try {
     const { data: profileData, error: profileError } = await supabase
         .from('profiles')
@@ -142,7 +140,7 @@ export async function getUserById(id: string): Promise<User | undefined> {
         .single();
     
     if (profileError || !profileData) {
-        console.error('Error fetching profile:', profileError)
+        console.error('Error fetching profile:', profileError?.message || 'No profile data found.');
         return undefined;
     }
 
