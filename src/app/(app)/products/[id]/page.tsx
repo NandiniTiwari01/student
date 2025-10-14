@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { Star, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Product, User } from '@/lib/types';
+import SimilarProducts from '@/components/products/similar-products';
 
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
@@ -154,6 +155,10 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             </Card>
           )}
         </div>
+      </div>
+      <div className="mt-16">
+        <h2 className="text-3xl font-bold font-headline mb-6">Similar Products</h2>
+        <SimilarProducts category={product.category} currentProductId={product.id} />
       </div>
     </PageTransitionWrapper>
   );
