@@ -1,8 +1,7 @@
 -- supabase_schema.sql
 
 -- 1. Create Profiles Table
--- This table stores public-facing user information.
-CREATE TABLE
+-- This table stores public-facing user infCREATE TE TABLE
   public.profiles (
     id UUID NOT NULL REFERENCES auth.users ON DELETE CASCADE,
     email TEXT UNIQUE,

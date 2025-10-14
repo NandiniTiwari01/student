@@ -1,12 +1,5 @@
--- Supabase Schema for Student Bazar
-
--- This script sets up the entire database schema, including tables,
--- storage, row-level security, and triggers.
--- Run this script in your Supabase SQL Editor.
-
-
 -- 1. PROFILES TABLE
--- Stores public user information, linked to the authentication system.
+-- Stores public user information.
 CREATE TABLE public.profiles (
   id uuid NOT NULL REFERENCES auth.users ON DELETE CASCADE,
   display_name TEXT,
@@ -23,7 +16,7 @@ COMMENT ON COLUMN public.profiles.id IS 'Links to the auth.users table.';
 
 
 -- 2. PRODUCTS TABLE
--- Stores all product listings created by users.
+-- Stores all product listings.
 CREATE TABLE public.products (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     seller_id UUID NOT NULL REFERENCES public.profiles(id),
@@ -41,82 +34,74 @@ CREATE TABLE public.products (
 COMMENT ON TABLE public.products IS 'Contains all product listings from users.';
 
 
--- 3. STORAGE SETUP FOR PRODUCT IMAGES
--- Create a public bucket 'product_images' for storing product photos.
+-- 3. STORAGE BUCKET FOR PRODUCT IMAGES
+-- Create a public bucket 'product_images' if it doesn't exist.
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('product_images', 'product_images', true)
 ON CONFLICT (id) DO NOTHING;
 
-COMMENT ON BUCKET product_images IS 'Stores images for product listings.';
-
--- Policies for 'product_images' bucket to control access.
-
+-- Policies for 'product_images' bucket
 -- Allow anyone to view images.
-CREATE POLICY "Public Read Access on Product Images"
-ON storage.objects FOR SELECT
-USING (bucket_id = 'product_images');
+CREATE POLICY "Public Read Access" ON storage.objects
+FOR SELECT USING (bucket_id = 'product_images');
 
 -- Allow authenticated users to upload images.
-CREATE POLICY "Authenticated User Image Upload"
-ON storage.objects FOR INSERT
-WITH CHECK (
+CREATE POLICY "Authenticated User Upload" ON storage.objects
+FOR INSERT WITH CHECK (
   bucket_id = 'product_images' AND
   auth.role() = 'authenticated'
 );
 
 -- Allow users to update their own images.
-CREATE POLICY "User Can Update Own Images"
-ON storage.objects FOR UPDATE
-USING (auth.uid() = owner);
+CREATE POLICY "Owner Update Access" ON storage.objects
+FOR UPDATE USING (
+  auth.uid() = owner
+);
 
 -- Allow users to delete their own images.
-CREATE POLICY "User Can Delete Own Images"
-ON storage.objects FOR DELETE
-USING (auth.uid() = owner);
+CREATE POLICY "Owner Delete Access" ON storage.objects
+FOR DELETE USING (
+  auth.uid() = owner
+);
 
 
 -- 4. ROW LEVEL SECURITY (RLS) POLICIES
 
--- Enable RLS for the 'profiles' table.
+-- RLS for 'profiles' table
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
--- Policy: Anyone can view any profile.
-CREATE POLICY "Public profiles are viewable by everyone."
-ON public.profiles FOR SELECT
-USING (true);
+-- Anyone can view any profile.
+CREATE POLICY "Public profiles are viewable by everyone." ON public.profiles
+FOR SELECT USING (true);
 
--- Policy: Users can update their own profile.
-CREATE POLICY "Users can update their own profile."
-ON public.profiles FOR UPDATE
-USING (auth.uid() = id);
+-- Users can insert their own profile. (Handled by trigger function below)
+-- Users can update their own profile.
+CREATE POLICY "Users can update their own profile." ON public.profiles
+FOR UPDATE USING (auth.uid() = id);
 
 
--- Enable RLS for the 'products' table.
+-- RLS for 'products' table
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 
--- Policy: Anyone can view all products.
-CREATE POLICY "Products are viewable by everyone."
-ON public.products FOR SELECT
-USING (true);
+-- Anyone can view all available products.
+CREATE POLICY "Products are viewable by everyone." ON public.products
+FOR SELECT USING (true);
 
--- Policy: Authenticated users can create new products.
-CREATE POLICY "Users can create new products."
-ON public.products FOR INSERT
-WITH CHECK (auth.uid() = seller_id);
+-- Authenticated users can insert new products.
+CREATE POLICY "Users can create new products." ON public.products
+FOR INSERT WITH CHECK (auth.uid() = seller_id);
 
--- Policy: Users can update their own products.
-CREATE POLICY "Users can update their own products."
-ON public.products FOR UPDATE
-USING (auth.uid() = seller_id);
+-- Users can update their own products.
+CREATE POLICY "Users can update their own products." ON public.products
+FOR UPDATE USING (auth.uid() = seller_id);
 
--- Policy: Users can delete their own products.
-CREATE POLICY "Users can delete their own products."
-ON public.products FOR DELETE
-USING (auth.uid() = seller_id);
+-- Users can delete their own products.
+CREATE POLICY "Users can delete their own products." ON public.products
+FOR DELETE USING (auth.uid() = seller_id);
 
 
--- 5. TRIGGER TO CREATE PROFILE ON SIGNUP
--- This function automatically creates a new row in public.profiles when a new user signs up.
+-- 5. TRIGGER FUNCTION TO CREATE PROFILE ON SIGNUP
+-- This function will automatically create a new row in public.profiles for a new user.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -132,9 +117,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- Create the trigger that calls the function after a new user is inserted in auth.users.
+-- Create the trigger that calls the function
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
 AFTER INSERT ON auth.users
 FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
-
-COMMENT ON TRIGGER on_auth_user_created ON auth.users IS 'When a new user signs up, this trigger fires the handle_new_user() function to create a corresponding profile.';
