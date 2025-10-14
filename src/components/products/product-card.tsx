@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import type { Product } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '../ui/button';
-import { MessageCircle } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ProductCardProps {
@@ -18,11 +18,11 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <Card asChild className={cn(
-        "h-full flex flex-col group transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20",
+        "h-full flex flex-col group transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10 border-border/60",
         product.isSold && "opacity-60"
     )}>
         <Link href={`/products/${product.id}`}>
-            <div className="relative aspect-square w-full overflow-hidden">
+            <div className="relative aspect-square w-full overflow-hidden rounded-t-lg">
                 {imageUrl ? (
                 <Image
                     src={imageUrl}
@@ -37,18 +37,25 @@ export default function ProductCard({ product }: ProductCardProps) {
                         No Image
                     </div>
                 )}
+                {product.isSold && (
+                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                        <span className="bg-destructive/80 text-destructive-foreground font-bold text-lg rounded-full px-6 py-2.5">
+                            SOLD
+                        </span>
+                    </div>
+                )}
             </div>
-            <div className="p-3 flex-grow flex flex-col">
-                <h3 className="font-semibold text-base truncate flex-grow group-hover:text-primary" title={product.name}>
+            <div className="p-4 flex-grow flex flex-col">
+                <h3 className="font-semibold text-lg truncate flex-grow group-hover:text-primary" title={product.name}>
                     {product.name}
                 </h3>
                 <p className="text-sm text-muted-foreground">{product.category}</p>
-                <p className="text-lg font-bold mt-1">₹{product.price.toFixed(0)}</p>
+                <p className="text-xl font-bold mt-1">₹{product.price.toFixed(0)}</p>
             </div>
-            <div className="p-3 mt-auto">
-                <Button size="sm" variant="default" className="w-full" disabled={product.isSold}>
-                    <MessageCircle className="mr-2 h-4 w-4" />
-                    Buy Now
+            <div className="p-3 border-t border-border/60">
+                <Button size="sm" variant={product.isSold ? "secondary" : "default"} className="w-full" disabled={product.isSold}>
+                    <ShoppingBag className="mr-2 h-4 w-4" />
+                    {product.isSold ? 'Sold Out' : 'Buy Now'}
                 </Button>
             </div>
         </Link>
