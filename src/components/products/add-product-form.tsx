@@ -14,6 +14,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Loader2 } from 'lucide-react';
@@ -21,13 +22,26 @@ import { suggestCategory } from '@/ai/flows/smart-category-suggestion';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
-// import { addProductAction } from '@/app/actions';
+import { addProduct } from '@/lib/data'; // Changed import
+import { useAuth } from '@/context/auth-context';
+import Image from 'next/image';
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
 const formSchema = z.object({
   name: z.string().min(3, 'Product name must be at least 3 characters.'),
   description: z.string().min(10, 'Description must be at least 10 characters.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
   category: z.string({ required_error: 'Please select a category.' }),
+  image: z
+    .any()
+    .refine((files) => files?.length == 1, "Image is required.")
+    .refine((files) => files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+    .refine(
+      (files) => ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type),
+      ".jpg, .jpeg, .png and .webp files are accepted."
+    ),
 });
 
 type AddProductFormProps = {
@@ -40,6 +54,8 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
   const [suggestedCategory, setSuggestedCategory] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
+  const { user } = useAuth();
+  const [preview, setPreview] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -52,6 +68,20 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
 
   const productName = form.watch('name');
   const productDescription = form.watch('description');
+  const imageFile = form.watch('image');
+
+  useEffect(() => {
+    if (imageFile && imageFile.length > 0) {
+      const file = imageFile[0];
+      const objectUrl = URL.createObjectURL(file);
+      setPreview(objectUrl);
+
+      // free memory when ever this component is unmounted
+      return () => URL.revokeObjectURL(objectUrl);
+    }
+    setPreview(null);
+  }, [imageFile]);
+
 
   const handleSuggestion = useCallback(() => {
     if (productName.length > 3 && productDescription.length > 10) {
@@ -80,17 +110,35 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
     return () => clearTimeout(timer);
   }, [handleSuggestion]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    startTransition(() => {
-      // await addProductAction(values);
-      console.log('Form submitted:', values);
-      toast({
-        title: 'Product Listed!',
-        description: `${values.name} is now available for sale.`,
-      });
-      form.reset();
-      setSuggestedCategory(null);
-      router.push('/dashboard');
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: "You must be logged in to add a product.",
+        });
+        return;
+    }
+
+    startTransition(async () => {
+      try {
+        await addProduct(values, user);
+        toast({
+          title: 'Product Listed!',
+          description: `${values.name} is now available for sale.`,
+        });
+        form.reset();
+        setSuggestedCategory(null);
+        setPreview(null);
+        router.push('/dashboard');
+        router.refresh();
+      } catch (error: any) {
+        toast({
+          variant: "destructive",
+          title: "Failed to list product",
+          description: error.message || "An unexpected error occurred.",
+        });
+      }
     });
   }
 
@@ -110,6 +158,27 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             </FormItem>
           )}
         />
+
+        <FormField
+          control={form.control}
+          name="image"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Product Image</FormLabel>
+              <FormControl>
+                <Input type="file" accept="image/*" onChange={(e) => field.onChange(e.target.files)} />
+              </FormControl>
+              <FormDescription>Max 5MB. Accepted formats: JPG, PNG, WebP.</FormDescription>
+              <FormMessage />
+              {preview && (
+                <div className="mt-4 relative w-full h-64 rounded-md overflow-hidden border">
+                    <Image src={preview} alt="Product image preview" fill className="object-cover" />
+                </div>
+              )}
+            </FormItem>
+          )}
+        />
+
         <FormField
           control={form.control}
           name="description"

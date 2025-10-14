@@ -10,21 +10,24 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const image = PlaceHolderImages.find(img => img.id === product.imageId);
+  // Check if imageId is a full URL. If not, find it in placeholders.
+  const isUrl = product.imageId.startsWith('http');
+  const image = isUrl ? null : PlaceHolderImages.find(img => img.id === product.imageId);
+  const imageUrl = isUrl ? product.imageId : image?.imageUrl;
 
   return (
     <Link href={`/products/${product.id}`} className="group block">
       <Card className="h-full overflow-hidden transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-lg group-hover:shadow-primary/20">
         <CardHeader className="p-0">
           <div className="relative h-48 w-full">
-            {image ? (
+            {imageUrl ? (
               <Image
-                src={image.imageUrl}
+                src={imageUrl}
                 alt={product.name}
                 fill
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                data-ai-hint={image.imageHint}
+                data-ai-hint={image?.imageHint || 'product image'}
               />
             ) : (
                 <div className="w-full h-full bg-muted flex items-center justify-center text-muted-foreground">

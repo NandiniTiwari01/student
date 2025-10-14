@@ -16,9 +16,14 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
   if (!product) {
     notFound();
   }
-
+  
   const seller = await getUserById(product.sellerId);
-  const image = PlaceHolderImages.find(img => img.id === product.imageId);
+
+  // Check if imageId is a full URL. If not, find it in placeholders.
+  const isUrl = product.imageId.startsWith('http');
+  const image = isUrl ? null : PlaceHolderImages.find(img => img.id === product.imageId);
+  const imageUrl = isUrl ? product.imageId : image?.imageUrl;
+
   const sellerAvatar = PlaceHolderImages.find(img => img.id === seller?.avatar);
 
   const whatsappMessage = `Hi, I'm interested in your product '${product.name}' on Student Bazar.`;
@@ -28,13 +33,13 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
     <PageTransitionWrapper className="container py-10">
       <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
         <div className="relative aspect-square md:aspect-auto md:h-full w-full max-h-[500px] rounded-lg overflow-hidden border">
-          {image ? (
+          {imageUrl ? (
             <Image
-              src={image.imageUrl}
+              src={imageUrl}
               alt={product.name}
               fill
               className="object-cover"
-              data-ai-hint={image.imageHint}
+              data-ai-hint={image?.imageHint || 'product image'}
             />
           ) : <div className="bg-muted w-full h-full"/>}
         </div>

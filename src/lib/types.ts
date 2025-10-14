@@ -16,7 +16,7 @@ export type Product = {
   description: string;
   price: number;
   category: string;
-  imageId: string; // id from placeholder images
+  imageId: string; // id from placeholder images OR a full URL from Supabase
   sellerId: string;
   isSold: boolean;
   createdAt: Date;
