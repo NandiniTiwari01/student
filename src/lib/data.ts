@@ -41,7 +41,7 @@ export async function addProduct(productData: any, user: User) {
   // 3. Ensure phone number has +91 prefix
   let whatsappNumber = productData.whatsappNumber;
   if (!whatsappNumber.startsWith('+91')) {
-    whatsappNumber = '+91' + whatsappNumber;
+    whatsappNumber = '+91' + whatsappNumber.replace(/^\+?91/, '');
   }
 
   // 4. Insert product data into the 'products' table
@@ -97,12 +97,12 @@ export async function updateProduct(productId: string, productData: any, user: U
         imageUrl = urlData.publicUrl;
 
         // Optionally: Delete old image from storage if it's not a placeholder
-        const oldImage = await getProductById(productId);
-        if (oldImage && oldImage.imageId.includes('supabase.co')) {
-            const oldFileName = oldImage.imageId.split('/').pop();
-            if(oldFileName) {
+        const oldProduct = await getProductById(productId);
+        if (oldProduct && oldProduct.imageId.includes('supabase.co')) {
+            const oldFilePath = oldProduct.imageId.substring(oldProduct.imageId.indexOf(user.id));
+            if(oldFilePath) {
                 // We can ignore the error if old file deletion fails
-                await supabase.storage.from('product_images').remove([`${user.id}/${oldFileName}`]);
+                await supabase.storage.from('product_images').remove([oldFilePath]);
             }
         }
     }
@@ -126,6 +126,18 @@ export async function updateProduct(productId: string, productData: any, user: U
     }
 
     return { ...productData, image_url: imageUrl };
+}
+
+export async function updateProductStatus(productId: string, status: 'available' | 'sold') {
+    const { error } = await supabase
+        .from('products')
+        .update({ status: status })
+        .eq('id', productId);
+
+    if (error) {
+        console.error('Error updating product status:', error);
+        throw new Error(`Failed to update product status: ${error.message}`);
+    }
 }
 
 
@@ -216,6 +228,10 @@ export async function getUserById(id: string): Promise<User | undefined> {
     }
     const mockEmail = `${profileData.display_name?.split(' ').join('.').toLowerCase() || 'user'}@example.com`;
 
+    // For now, we will return empty reviews until the table is created.
+    const reviews: Review[] = [];
+    const avgRating = 0;
+
     return {
         id: profileData.id,
         name: profileData.display_name || 'Unknown User',
@@ -223,8 +239,8 @@ export async function getUserById(id: string): Promise<User | undefined> {
         college: profileData.college || 'Some College',
         phone: profileData.phone_number || '',
         avatar: profileData.avatar || 'avatar1',
-        reviews: [], 
-        avgRating: 0,
+        reviews: reviews, 
+        avgRating: avgRating,
         isAdmin: profileData.role === 'admin'
     }
 
