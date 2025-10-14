@@ -21,7 +21,9 @@ export default function AllProductsPage() {
   useEffect(() => {
     startTransition(async () => {
       const allProducts = await getProducts();
-      setProducts(allProducts);
+      // Sort by creation date, newest first
+      const sortedProducts = allProducts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setProducts(sortedProducts);
     });
   }, []);
 
