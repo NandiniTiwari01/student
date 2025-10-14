@@ -47,8 +47,8 @@ export async function addProduct(productData: any, user: User) {
     price: productData.price,
     category: productData.category,
     image_url: imageUrl,
-    seller_name: user.name, // From your SQL schema
-    whatsapp_number: user.phone, // From your SQL schema
+    seller_name: user.name,
+    whatsapp_number: productData.whatsappNumber, // Use number from form
   });
 
   if (insertError) {
@@ -131,13 +131,12 @@ export async function getUsers(): Promise<User[]> {
 }
 
 export async function getUserById(id: string): Promise<User | undefined> {
-  // This is a partial implementation.
   try {
     const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', id)
-        .maybeSingle(); // Use maybeSingle() to avoid error on no-rows
+        .maybeSingle(); 
     
     if (profileError) {
         console.error('Error fetching profile:', profileError.message);
@@ -145,7 +144,6 @@ export async function getUserById(id: string): Promise<User | undefined> {
     }
 
     if (!profileData) {
-        console.warn(`No profile found for user ID: ${id}`);
         return undefined;
     }
 

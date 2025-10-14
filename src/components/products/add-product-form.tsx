@@ -22,7 +22,7 @@ import { suggestCategory } from '@/ai/flows/smart-category-suggestion';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
-import { addProduct } from '@/lib/data'; // Changed import
+import { addProduct } from '@/lib/data';
 import { useAuth } from '@/context/auth-context';
 import Image from 'next/image';
 
@@ -34,6 +34,7 @@ const formSchema = z.object({
   description: z.string().min(10, 'Description must be at least 10 characters.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
   category: z.string({ required_error: 'Please select a category.' }),
+  whatsappNumber: z.string().regex(/^\d{10,15}$/, 'Please enter a valid phone number (10-15 digits).'),
   image: z
     .any()
     .refine((files) => files?.length == 1, "Image is required.")
@@ -63,8 +64,16 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
       name: '',
       description: '',
       price: 0,
+      whatsappNumber: user?.phone || '',
     },
   });
+
+  // Set default whatsapp number when user loads
+  useEffect(() => {
+    if (user?.phone) {
+        form.setValue('whatsappNumber', user.phone);
+    }
+  }, [user, form]);
 
   const productName = form.watch('name');
   const productDescription = form.watch('description');
@@ -206,6 +215,22 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
               <FormControl>
                 <Input type="number" step="0.01" placeholder="45.00" {...field} />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+         <FormField
+          control={form.control}
+          name="whatsappNumber"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Contact WhatsApp Number</FormLabel>
+              <FormControl>
+                <Input type="tel" placeholder="1234567890" {...field} />
+              </FormControl>
+              <FormDescription>
+                Buyers will use this number to contact you.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
