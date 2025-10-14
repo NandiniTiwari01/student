@@ -23,6 +23,9 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/lib/supabaseClient';
+import { useAuth } from '@/context/auth-context';
+import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -38,6 +41,8 @@ interface ProfileFormProps {
 export default function ProfileForm({ user }: ProfileFormProps) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
+  const { auth } = useAuth();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -50,13 +55,35 @@ export default function ProfileForm({ user }: ProfileFormProps) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    startTransition(() => {
-      // Mock update action
-      console.log('Updating profile with:', values);
-      toast({
-        title: 'Profile Updated',
-        description: 'Your information has been saved successfully.',
-      });
+    if (!auth?.id) {
+        toast({ title: 'You must be logged in', variant: 'destructive' });
+        return;
+    }
+    startTransition(async () => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+            display_name: values.name,
+            college: values.college,
+            phone_number: values.phone,
+            avatar: values.avatar,
+        })
+        .eq('id', auth.id);
+
+      if (error) {
+        toast({
+            title: 'Update failed',
+            description: error.message,
+            variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Profile Updated',
+          description: 'Your information has been saved successfully.',
+        });
+        // This will trigger a re-fetch in the AuthProvider
+        router.refresh();
+      }
     });
   }
 

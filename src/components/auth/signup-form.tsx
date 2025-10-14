@@ -12,6 +12,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -23,6 +24,8 @@ const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Please enter a valid email address.'),
   password: z.string().min(8, 'Password must be at least 8 characters.'),
+  phone: z.string().regex(/^\d{10,15}$/, 'Please enter a valid phone number (10-15 digits).'),
+  college: z.string().min(3, 'College name is required.'),
 });
 
 export function SignupForm() {
@@ -36,6 +39,8 @@ export function SignupForm() {
       name: '',
       email: '',
       password: '',
+      phone: '',
+      college: '',
     },
   });
 
@@ -47,6 +52,9 @@ export function SignupForm() {
         options: {
           data: {
             display_name: values.name,
+            phone_number: values.phone,
+            college: values.college,
+            avatar: `avatar${Math.ceil(Math.random() * 6)}`
           },
         },
       });
@@ -58,26 +66,13 @@ export function SignupForm() {
           description: error.message,
         });
       } else if (data.user) {
-        // Now also update the profiles table
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .update({ display_name: values.name })
-          .eq('id', data.user.id)
-
-        if(profileError) {
-             toast({
-              variant: 'destructive',
-              title: 'Signup Incomplete',
-              description: `Account created, but failed to set display name: ${profileError.message}`,
-            });
-        } else {
-            toast({
-              title: 'Account Created!',
-              description: "Welcome to Student Bazar! Please check your email to verify your account.",
-            });
-            router.push('/dashboard');
-            router.refresh();
-        }
+        // The trigger should handle profile creation now.
+        toast({
+            title: 'Account Created!',
+            description: "Welcome! Please check your email to verify your account.",
+        });
+        router.push('/dashboard');
+        router.refresh();
       }
     });
   }
@@ -111,6 +106,35 @@ export function SignupForm() {
                   {...field}
                 />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="college"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>College Name</FormLabel>
+              <FormControl>
+                <Input placeholder="Your College/University" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="phone"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>WhatsApp Number</FormLabel>
+              <FormControl>
+                <Input type="tel" placeholder="1234567890" {...field} />
+              </FormControl>
+              <FormDescription>
+                No country code needed. Buyers will contact you on this number.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
