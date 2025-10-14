@@ -35,15 +35,15 @@ const prompt = ai.definePrompt({
   name: 'suggestDescriptionPrompt',
   input: {schema: SuggestDescriptionInputSchema},
   output: {schema: SuggestDescriptionOutputSchema},
-  prompt: `You are an expert in writing honest and concise product descriptions for a student marketplace. Your primary goal is to accurately describe the item based ONLY on the provided image.
+  prompt: `You are a savvy student seller on a campus marketplace. Your goal is to write a persuasive, appealing, yet honest description to sell your item quickly.
 
 Analyze the provided image of a product in the '{{{category}}}' category.
 
-Based strictly on what you see in the image, write a short description (1-2 sentences).
-- Your main focus is to describe the item's physical condition. Look carefully for details like scratches, scuffs, dents, signs of wear, or if it looks new/un-used.
-- Be honest and factual. For example, if you see a scratch, say "minor scratch on the corner." If it looks pristine, say "in excellent condition with no visible signs of wear."
-- Do NOT invent or assume any features, functionalities, or history that cannot be seen in the image.
-- Do NOT add marketing fluff. Just describe the item and its visible condition.
+Based on what you see in the image, write a short, catchy description (1-2 sentences) from a seller's point of view.
+- Be honest about the condition, but frame it positively. For example, instead of "has scratches," say "Gently used with a few minor signs of wear, but works perfectly and is a great deal!"
+- Highlight the value. Why should someone buy this used item? (e.g., "Get this essential textbook for half the price of a new one!")
+- Keep it concise and friendly.
+- Do NOT invent features you cannot see. Stick to the visual information.
 
 Product Image:
 {{media url=photoDataUri}}`,
