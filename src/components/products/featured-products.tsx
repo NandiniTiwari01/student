@@ -18,12 +18,12 @@ export default async function FeaturedProducts() {
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {featuredProducts.map((product, index) => (
         <div 
           key={product.id} 
           className="animate-fade-in-up" 
-          style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'both' }}
+          style={{ animationDelay: `${index * 100}ms` }}
         >
           <ProductCard product={product} />
         </div>

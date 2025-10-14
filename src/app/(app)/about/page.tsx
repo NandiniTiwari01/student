@@ -47,7 +47,7 @@ export default function AboutPage() {
 
       <div className="my-16 md:my-24 text-center">
         <h2 className="text-3xl font-bold font-headline mb-8">Our Guiding Force</h2>
-        <div className="max-w-sm mx-auto">
+        <div className="max-w-sm mx-auto animate-fade-in-up" style={{ animationDelay: '400ms'}}>
             <Card className="bg-card/80 p-4 animate-border-glow flex items-center gap-4 hover:-translate-y-1 transition-transform duration-300">
                 <Avatar className="h-16 w-16 border-2 border-primary/50">
                     <AvatarFallback className="text-xl bg-transparent">{mentor.initials}</AvatarFallback>
@@ -63,8 +63,8 @@ export default function AboutPage() {
       <div className="my-12 md:my-24">
         <h2 className="text-3xl font-bold font-headline text-center mb-8">Meet the Team</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-          {team.map((member) => (
-            <div key={member.name}>
+          {team.map((member, index) => (
+            <div key={member.name} className="animate-fade-in-up" style={{ animationDelay: `${600 + index * 100}ms`}}>
                 <TeamMemberCard {...member} />
             </div>
           ))}

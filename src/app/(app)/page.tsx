@@ -6,11 +6,11 @@ import FeaturedProducts from '@/components/products/featured-products';
 import { ShoppingBag, Zap, Shield, Users } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 
-const FeatureCard = ({ icon, title, description, animationDelay }: { icon: React.ReactNode, title: string, description: string, animationDelay?: string }) => {
+const FeatureCard = ({ icon, title, description, animationDelay, animationDuration }: { icon: React.ReactNode, title: string, description: string, animationDelay?: string, animationDuration?: string }) => {
     return (
         <Card 
             className="h-full bg-card/50 p-6 flex flex-col items-center text-center transition-all duration-500 hover:-translate-y-2 animate-border-glow"
-            style={{ animationDelay }}
+            style={{ animationDelay, animationDuration }}
         >
             <div className="mb-4 text-primary">{icon}</div>
             <h3 className="text-xl font-bold font-headline mb-2">{title}</h3>
@@ -40,7 +40,7 @@ export default function HomePage() {
                     Your campus marketplace for buying and selling everything students need.
                 </p>
                 <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mt-4 w-full sm:w-auto">
-                    <Button asChild size="lg" className="w-full sm:w-auto">
+                    <Button asChild size="lg" className="w-full sm:w-auto animate-pulse-glow">
                         <Link href="/products">Browse Products</Link>
                     </Button>
                     <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
@@ -53,7 +53,7 @@ export default function HomePage() {
 
       {/* Why Choose Us Section */}
       <section id="features" className="container py-16 md:py-24">
-        <div className="mx-auto flex max-w-xl flex-col items-center space-y-4 text-center mb-12">
+        <div className="mx-auto flex max-w-xl flex-col items-center space-y-4 text-center mb-12 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
             <h2 className="font-extrabold text-3xl sm:text-4xl md:text-5xl font-headline">
                 Why Choose Student Bazar?
             </h2>
@@ -66,25 +66,28 @@ export default function HomePage() {
                 icon={<Zap size={40} />}
                 title="Fast & Easy"
                 description="List your products in minutes and connect with buyers instantly through WhatsApp."
-                animationDelay="100ms"
+                animationDelay="200ms"
+                animationDuration="3s"
            />
             <FeatureCard 
                 icon={<Shield size={40} />}
                 title="Safe & Secure"
                 description="Trade with fellow students from your campus in a trusted environment."
-                animationDelay="200ms"
+                animationDelay="300ms"
+                animationDuration="4s"
            />
            <FeatureCard 
                 icon={<Users size={40} />}
                 title="Campus Community"
                 description="Built for students, by students. Support your campus community."
-                animationDelay="300ms"
+                animationDelay="400ms"
+                animationDuration="5s"
            />
         </div>
       </section>
 
       {/* Featured Products Section */}
-      <section id="featured-products" className="container py-16 md:py-24 animate-fade-in-up">
+      <section id="featured-products" className="container py-16 md:py-24 animate-fade-in-up" style={{ animationDelay: '500ms' }}>
         <div className="text-center mb-12">
           <h2 className="text-3xl font-headline font-bold sm:text-4xl">
             Featured Products
@@ -103,7 +106,7 @@ export default function HomePage() {
 
       {/* About Us CTA Section */}
       <section id="about-us-cta" className="container py-16 md:py-24">
-        <div className="mx-auto max-w-4xl animate-fade-in-up">
+        <div className="mx-auto max-w-4xl animate-fade-in-up" style={{ animationDelay: '600ms' }}>
             <Card className="p-8 md:p-12 text-center bg-card/80 animate-border-glow">
                 <h2 className="font-extrabold text-3xl md:text-4xl font-headline mb-4">
                     Get to Know Us
