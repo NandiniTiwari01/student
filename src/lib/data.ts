@@ -39,11 +39,6 @@ export async function addProduct(productData: any, user: User) {
   const imageUrl = urlData.publicUrl;
 
   // 3. Insert product data into the 'products' table
-    let formattedWhatsappNumber = productData.whatsappNumber;
-    if (!formattedWhatsappNumber.startsWith('+91')) {
-        formattedWhatsappNumber = '+91' + formattedWhatsappNumber.replace(/^\+?91/, '');
-    }
-
   const { error: insertError } = await supabase.from('products').insert({
     seller_id: user.id,
     product_name: productData.name,
@@ -52,7 +47,7 @@ export async function addProduct(productData: any, user: User) {
     category: productData.category,
     image_url: imageUrl,
     seller_name: user.name, // Denormalizing for easier access, can be removed if needed
-    whatsapp_number: formattedWhatsappNumber,
+    whatsapp_number: productData.whatsappNumber,
   });
 
   if (insertError) {

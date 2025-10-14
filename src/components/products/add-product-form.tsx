@@ -71,7 +71,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
   // Set default whatsapp number when user loads
   useEffect(() => {
     if (user?.phone) {
-        form.setValue('whatsappNumber', user.phone);
+        form.setValue('whatsappNumber', user.phone.replace('+91', ''));
     }
   }, [user, form]);
 
