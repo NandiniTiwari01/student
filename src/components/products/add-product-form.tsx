@@ -34,7 +34,7 @@ const formSchema = z.object({
   description: z.string().min(10, 'Description must be at least 10 characters.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
   category: z.string({ required_error: 'Please select a category.' }),
-  whatsappNumber: z.string().regex(/^\d{10,15}$/, 'Please enter a valid phone number (10-15 digits).'),
+  whatsappNumber: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian mobile number.'),
   image: z
     .any()
     .refine((files) => files?.length == 1, "Image is required.")
@@ -131,7 +131,18 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
 
     startTransition(async () => {
       try {
-        await addProduct(values, user);
+        let formattedWhatsappNumber = values.whatsappNumber;
+        if (!formattedWhatsappNumber.startsWith('+91')) {
+            formattedWhatsappNumber = '+91' + formattedWhatsappNumber.replace(/^\+?91/, '');
+        }
+
+        const submissionData = {
+            ...values,
+            whatsappNumber: formattedWhatsappNumber,
+        }
+
+        await addProduct(submissionData, user);
+        
         toast({
           title: 'Product Listed!',
           description: `${values.name} is now available for sale.`,
@@ -226,10 +237,10 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             <FormItem>
               <FormLabel>Contact WhatsApp Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="1234567890" {...field} />
+                <Input type="tel" placeholder="9876543210" {...field} />
               </FormControl>
               <FormDescription>
-                Buyers will use this number to contact you.
+                No country code needed. Buyers will use this number to contact you.
               </FormDescription>
               <FormMessage />
             </FormItem>

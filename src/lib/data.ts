@@ -38,13 +38,7 @@ export async function addProduct(productData: any, user: User) {
   }
   const imageUrl = urlData.publicUrl;
 
-  // 3. Ensure phone number has +91 prefix
-  let whatsappNumber = productData.whatsappNumber;
-  if (!whatsappNumber.startsWith('+91')) {
-    whatsappNumber = '+91' + whatsappNumber.replace(/^\+?91/, '');
-  }
-
-  // 4. Insert product data into the 'products' table
+  // 3. Insert product data into the 'products' table
   const { error: insertError } = await supabase.from('products').insert({
     seller_id: user.id,
     product_name: productData.name,
@@ -53,7 +47,7 @@ export async function addProduct(productData: any, user: User) {
     category: productData.category,
     image_url: imageUrl,
     seller_name: user.name, // Denormalizing for easier access, can be removed if needed
-    whatsapp_number: whatsappNumber,
+    whatsapp_number: productData.whatsappNumber,
   });
 
   if (insertError) {
@@ -63,7 +57,7 @@ export async function addProduct(productData: any, user: User) {
     throw new Error(`Failed to save product: ${insertError.message}`);
   }
 
-  return { ...productData, image_url: imageUrl, whatsapp_number: whatsappNumber };
+  return { ...productData, image_url: imageUrl };
 }
 
 export async function updateProduct(productId: string, productData: any, user: User) {
