@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { PageTransitionWrapper } from '@/components/page-transition-wrapper';
@@ -111,7 +112,7 @@ export default function HomePage() {
                     Meet the team behind Student Bazar and learn about our mission to make student life easier.
                 </p>
                 <Button asChild size="lg">
-                    <Link href="#">About Us</Link>
+                    <Link href="/about">About Us</Link>
                 </Button>
             </Card>
         </div>

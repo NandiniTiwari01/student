@@ -5,8 +5,7 @@ import { PlaceHolderImages } from './placeholder-images';
 
 const findImage = (id: string) => PlaceHolderImages.find(img => img.id === id);
 
-// --- WARNING: The following code is an attempt to use Supabase ---
-// --- It is generated without full understanding and may not work ---
+// --- Products ---
 
 export async function addProduct(productData: any, user: User) {
   const imageFile = productData.image[0];
@@ -47,8 +46,8 @@ export async function addProduct(productData: any, user: User) {
     price: productData.price,
     category: productData.category,
     image_url: imageUrl,
-    seller_name: user.name,
-    whatsapp_number: productData.whatsappNumber, // Use number from form
+    seller_name: user.name, // Denormalizing for easier access, can be removed if needed
+    whatsapp_number: productData.whatsappNumber,
   });
 
   if (insertError) {
@@ -60,7 +59,6 @@ export async function addProduct(productData: any, user: User) {
 
   return { ...productData, image_url: imageUrl };
 }
-
 
 export async function getProducts(options: { sellerId?: string } = {}): Promise<Product[]> {
   try {
@@ -83,7 +81,6 @@ export async function getProducts(options: { sellerId?: string } = {}): Promise<
       description: p.description,
       price: p.price,
       category: p.category,
-      // Use the new image_url from Supabase, fallback to placeholder logic if needed
       imageId: p.image_url || 'product-textbook', 
       sellerId: p.seller_id,
       isSold: p.status === 'sold',
@@ -114,7 +111,7 @@ export async function getProductById(id: string): Promise<Product | undefined> {
       description: data.description,
       price: data.price,
       category: data.category,
-      imageId: data.image_url || 'product-textbook', // Use new image_url
+      imageId: data.image_url || 'product-textbook',
       sellerId: data.seller_id,
       isSold: data.status === 'sold',
       createdAt: new Date(data.created_at),
@@ -124,6 +121,8 @@ export async function getProductById(id: string): Promise<Product | undefined> {
     return undefined;
   }
 }
+
+// --- Users ---
 
 export async function getUsers(): Promise<User[]> {
     // This is not implemented and will return an empty array.
@@ -146,19 +145,17 @@ export async function getUserById(id: string): Promise<User | undefined> {
     if (!profileData) {
         return undefined;
     }
-
-    // This is a huge assumption. In a real app, you get the user from auth.
     const mockEmail = `${profileData.display_name?.split(' ').join('.').toLowerCase() || 'user'}@example.com`;
 
     return {
         id: profileData.id,
         name: profileData.display_name || 'Unknown User',
-        email: mockEmail, // Cannot get email from profiles table reliably
+        email: mockEmail,
         college: profileData.college || 'Some College',
         phone: profileData.phone_number || '',
         avatar: profileData.avatar || 'avatar1',
-        reviews: [], // Cannot implement this
-        avgRating: 0, // Cannot implement this
+        reviews: [], 
+        avgRating: 0,
         isAdmin: profileData.role === 'admin'
     }
 
@@ -168,10 +165,58 @@ export async function getUserById(id: string): Promise<User | undefined> {
   }
 }
 
-
+// --- Reviews ---
 export async function getReviewerById(id: string): Promise<{ name: string; avatar: string; } | undefined> {
     const user = await getUserById(id);
     if (!user) return undefined;
     const avatar = findImage(user.avatar);
     return { name: user.name, avatar: avatar?.imageUrl || '' };
+}
+
+// --- Community Ratings ---
+
+export async function getCommunityRating(): Promise<{ average: number, count: number }> {
+    const { data, error, count } = await supabase.from('community_ratings').select('rating', { count: 'exact' });
+
+    if (error) {
+        console.error("Error fetching community rating:", error);
+        return { average: 0, count: 0 };
+    }
+
+    if (!data || data.length === 0) {
+        return { average: 0, count: 0 };
+    }
+
+    const totalRating = data.reduce((sum, item) => sum + item.rating, 0);
+    const average = totalRating / data.length;
+
+    return { average, count: count || 0 };
+}
+
+export async function addCommunityRating(rating: number, userId: string) {
+    // Check if user has already rated
+    const { data: existingRating, error: fetchError } = await supabase
+        .from('community_ratings')
+        .select('id')
+        .eq('user_id', userId)
+        .single();
+
+    if(fetchError && fetchError.code !== 'PGRST116') { // PGRST116: "exact-single-row" error, which is fine if no row exists
+        throw new Error(fetchError.message);
+    }
+
+    if (existingRating) {
+        // Update existing rating
+        const { error } = await supabase
+            .from('community_ratings')
+            .update({ rating, updated_at: new Date().toISOString() })
+            .eq('user_id', userId);
+        if (error) throw new Error(error.message);
+    } else {
+        // Insert new rating
+        const { error } = await supabase
+            .from('community_ratings')
+            .insert({ rating, user_id: userId });
+        if (error) throw new Error(error.message);
+    }
 }

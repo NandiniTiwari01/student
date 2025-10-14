@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -11,6 +12,7 @@ export default function MainNav() {
 
   const routes = [
     { href: '/products', label: 'All Products' },
+    { href: '/about', label: 'About Us' },
     ...(user ? [{ href: '/dashboard', label: 'Dashboard' }] : []),
     ...(user?.isAdmin ? [{ href: '/admin/dashboard', label: 'Admin' }] : []),
   ];
