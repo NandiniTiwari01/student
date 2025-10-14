@@ -98,7 +98,7 @@ export default {
         'fade-in-up': {
           '0%': {
             opacity: '0',
-            transform: 'translateY(10px)',
+            transform: 'translateY(20px)',
           },
           '100%': {
             opacity: '1',
@@ -113,13 +113,26 @@ export default {
             boxShadow: '0 0 0 10px hsl(var(--primary) / 0)',
           },
         },
+        'border-glow': {
+          '0%, 100%': { boxShadow: '0 0 10px 0px hsl(var(--primary) / 0.1)' },
+          '50%': { boxShadow: '0 0 20px 5px hsl(var(--primary) / 0.2)' }
+        },
+        'gradient-shift': {
+          '0%, 100%': { 'background-position': '0% 50%' },
+          '50%': { 'background-position': '100% 50%' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in-up': 'fade-in-up 0.5s ease-out forwards',
         'pulse-glow': 'pulse-glow 2.5s infinite',
+        'border-glow': 'border-glow 4s ease-in-out infinite',
+        'gradient-shift': 'gradient-shift 15s ease infinite'
       },
+      backgroundSize: {
+        '400%': '400% 400%',
+      }
     },
   },
   plugins: [require('tailwindcss-animate')],
