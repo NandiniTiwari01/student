@@ -83,18 +83,18 @@ export default function HomePage() {
       </section>
 
       {/* Featured Products Section */}
-      <section id="featured-products" className="container py-16 md:py-24">
-        <div className="mx-auto flex max-w-xl flex-col items-center space-y-4 text-center mb-12">
-          <h2 className="font-extrabold text-3xl sm:text-4xl md:text-5xl font-headline">
+      <section id="featured-products" className="container py-16 md:py-24 animate-fade-in-up">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-headline font-bold sm:text-4xl">
             Featured Products
           </h2>
-          <p className="max-w-2xl leading-normal text-muted-foreground sm:text-lg sm:leading-7">
+          <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
             Check out the latest items listed by students on campus.
           </p>
         </div>
         <FeaturedProducts />
-         <div className="flex justify-center mt-12">
-            <Button asChild variant="outline">
+         <div className="mt-12 text-center">
+            <Button asChild variant="outline" size="lg">
                 <Link href="/products">View All Products</Link>
             </Button>
         </div>
