@@ -1,5 +1,5 @@
 
-import type { Product, User, Review } from './types';
+import type { Product, User } from './types';
 import { supabase } from './supabaseClient';
 import { PlaceHolderImages } from './placeholder-images';
 
@@ -39,6 +39,11 @@ export async function addProduct(productData: any, user: User) {
   const imageUrl = urlData.publicUrl;
 
   // 3. Insert product data into the 'products' table
+    let formattedWhatsappNumber = productData.whatsappNumber;
+    if (!formattedWhatsappNumber.startsWith('+91')) {
+        formattedWhatsappNumber = '+91' + formattedWhatsappNumber.replace(/^\+?91/, '');
+    }
+
   const { error: insertError } = await supabase.from('products').insert({
     seller_id: user.id,
     product_name: productData.name,
@@ -47,7 +52,7 @@ export async function addProduct(productData: any, user: User) {
     category: productData.category,
     image_url: imageUrl,
     seller_name: user.name, // Denormalizing for easier access, can be removed if needed
-    whatsapp_number: productData.whatsappNumber,
+    whatsapp_number: formattedWhatsappNumber,
   });
 
   if (insertError) {
@@ -222,10 +227,6 @@ export async function getUserById(id: string): Promise<User | undefined> {
     }
     const mockEmail = `${profileData.display_name?.split(' ').join('.').toLowerCase() || 'user'}@example.com`;
 
-    // For now, we will return empty reviews until the table is created.
-    const reviews: Review[] = [];
-    const avgRating = 0;
-
     return {
         id: profileData.id,
         name: profileData.display_name || 'Unknown User',
@@ -233,8 +234,6 @@ export async function getUserById(id: string): Promise<User | undefined> {
         college: profileData.college || 'Some College',
         phone: profileData.phone_number || '',
         avatar: profileData.avatar || 'avatar1',
-        reviews: reviews, 
-        avgRating: avgRating,
         isAdmin: profileData.role === 'admin'
     }
 

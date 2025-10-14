@@ -36,9 +36,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         phone: profile.phone_number || '',
         avatar: profile.avatar || 'avatar1',
         isAdmin: profile.role === 'admin',
-        // These are limitations in the current mock data structure
-        reviews: [], 
-        avgRating: 0,
       });
     } else {
         setUser(null);
