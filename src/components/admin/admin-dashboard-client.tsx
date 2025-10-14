@@ -76,7 +76,7 @@ export default function AdminDashboardClient({ initialProducts, initialUsers, ta
                   <TableRow key={product.id}>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>{seller?.name || 'Unknown'}</TableCell>
-                    <TableCell>${product.price.toFixed(2)}</TableCell>
+                    <TableCell>₹{product.price.toFixed(2)}</TableCell>
                     <TableCell>
                       <Badge variant={product.isSold ? "destructive" : "secondary"}>
                         {product.isSold ? "Sold" : "Available"}

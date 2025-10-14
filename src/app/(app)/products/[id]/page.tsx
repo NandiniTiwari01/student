@@ -27,7 +27,8 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
   const sellerAvatar = PlaceHolderImages.find(img => img.id === seller?.avatar);
 
   const whatsappMessage = `Hi, I'm interested in your product '${product.name}' on Student Bazar.`;
-  const whatsappUrl = `https://wa.me/${seller?.phone}?text=${encodeURIComponent(whatsappMessage)}`;
+  // Add +91 country code for Indian numbers
+  const whatsappUrl = `https://wa.me/91${seller?.phone}?text=${encodeURIComponent(whatsappMessage)}`;
 
   return (
     <PageTransitionWrapper className="container py-10">
@@ -47,7 +48,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
           <div className="space-y-2">
             <Badge variant="secondary">{product.category}</Badge>
             <h1 className="text-3xl md:text-4xl font-bold font-headline">{product.name}</h1>
-            <p className="text-3xl font-bold text-primary">${product.price.toFixed(2)}</p>
+            <p className="text-3xl font-bold text-primary">₹{product.price.toFixed(2)}</p>
           </div>
           
           <p className="text-muted-foreground text-lg">{product.description}</p>

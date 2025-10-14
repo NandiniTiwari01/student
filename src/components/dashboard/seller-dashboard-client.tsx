@@ -101,7 +101,7 @@ export default function SellerDashboardClient({ products: initialProducts }: Sel
                   {product.isSold ? "Sold" : "Available"}
                 </Badge>
               </TableCell>
-              <TableCell>${product.price.toFixed(2)}</TableCell>
+              <TableCell>₹{product.price.toFixed(2)}</TableCell>
               <TableCell>
                  <div className="flex items-center space-x-2">
                     <Switch

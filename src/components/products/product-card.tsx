@@ -42,7 +42,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <CardContent className="p-4 flex flex-col h-[calc(100%-12rem)]">
           <div className="flex justify-between items-start mb-2">
             <Badge variant="secondary">{product.category}</Badge>
-            <p className="text-lg font-bold text-primary">${product.price.toFixed(2)}</p>
+            <p className="text-lg font-bold text-primary">₹{product.price.toFixed(2)}</p>
           </div>
           <h3 className="font-semibold text-lg truncate flex-grow">{product.name}</h3>
           <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
