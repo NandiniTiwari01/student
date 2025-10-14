@@ -16,6 +16,12 @@ export async function addProduct(productData: any, user: User) {
     throw new Error('User data is incomplete. Please update your profile.');
   }
 
+  // Failsafe: Ensure WhatsApp number is correctly formatted with +91
+  let formattedWhatsappNumber = productData.whatsappNumber;
+  if (!formattedWhatsappNumber.startsWith('+91')) {
+      formattedWhatsappNumber = '+91' + formattedWhatsappNumber.replace(/^\+?91/, '');
+  }
+
   // 1. Upload image to Supabase Storage
   const fileExt = imageFile.name.split('.').pop();
   const fileName = `${user.id}/${Date.now()}.${fileExt}`;
@@ -47,7 +53,7 @@ export async function addProduct(productData: any, user: User) {
     category: productData.category,
     image_url: imageUrl,
     seller_name: user.name, // Denormalizing for easier access, can be removed if needed
-    whatsapp_number: productData.whatsappNumber,
+    whatsapp_number: formattedWhatsappNumber,
   });
 
   if (insertError) {

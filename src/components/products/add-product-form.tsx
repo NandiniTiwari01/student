@@ -34,7 +34,7 @@ const formSchema = z.object({
   description: z.string().min(10, 'Description must be at least 10 characters.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
   category: z.string({ required_error: 'Please select a category.' }),
-  whatsappNumber: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian mobile number.'),
+  whatsappNumber: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid Indian mobile number.'),
   image: z
     .any()
     .refine((files) => files?.length == 1, "Image is required.")
@@ -71,7 +71,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
   // Set default whatsapp number when user loads
   useEffect(() => {
     if (user?.phone) {
-        form.setValue('whatsappNumber', user.phone.replace('+91', ''));
+        form.setValue('whatsappNumber', user.phone);
     }
   }, [user, form]);
 
@@ -131,17 +131,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
 
     startTransition(async () => {
       try {
-        let formattedWhatsappNumber = values.whatsappNumber;
-        if (!formattedWhatsappNumber.startsWith('+91')) {
-            formattedWhatsappNumber = '+91' + formattedWhatsappNumber.replace(/^\+?91/, '');
-        }
-
-        const submissionData = {
-            ...values,
-            whatsappNumber: formattedWhatsappNumber,
-        }
-
-        await addProduct(submissionData, user);
+        await addProduct(values, user);
         
         toast({
           title: 'Product Listed!',
@@ -237,10 +227,10 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             <FormItem>
               <FormLabel>Contact WhatsApp Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="9876543210" {...field} />
+                <Input type="tel" placeholder="+919876543210" {...field} />
               </FormControl>
               <FormDescription>
-                No country code needed. Buyers will use this number to contact you.
+                Buyers will use this number to contact you.
               </FormDescription>
               <FormMessage />
             </FormItem>
