@@ -20,61 +20,61 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const fetchUserProfile = async (authUser: AuthUser) => {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', authUser.id)
+      .single();
+
+    if (profile) {
+      setUser({
+        id: profile.id,
+        name: profile.display_name || 'New User',
+        email: authUser.email || '',
+        college: profile.college || '',
+        phone: profile.phone_number || '',
+        avatar: profile.avatar || 'avatar1',
+        isAdmin: profile.role === 'admin',
+        // These are limitations in the current mock data structure
+        reviews: [], 
+        avgRating: 0,
+      });
+    } else {
+        setUser(null);
+    }
+  }
+
+
   useEffect(() => {
-    const getSession = async () => {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session) {
-            setAuthUser(session.user);
-            const { data: profile } = await supabase
-                .from('profiles')
-                .select('*')
-                .eq('id', session.user.id)
-                .single();
-            
-            setUser({
-                id: profile?.id,
-                name: profile?.display_name || 'New User',
-                email: session.user.email || '',
-                college: profile?.college || '',
-                phone: profile?.phone_number || '',
-                avatar: profile?.avatar || 'avatar1',
-                isAdmin: profile?.role === 'admin',
-                reviews: [], // This is a limitation
-                avgRating: 0, // This is a limitation
-            });
-        }
-        setLoading(false);
-    };
-
-    getSession();
-
     const { data: authListener } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        setAuthUser(session?.user ?? null);
-        if (session?.user) {
-             const { data: profile } = await supabase
-                .from('profiles')
-                .select('*')
-                .eq('id', session.user.id)
-                .single();
-            
-            setUser({
-                id: profile?.id,
-                name: profile?.display_name || 'New User',
-                email: session.user.email || '',
-                college: profile?.college || '',
-                phone: profile?.phone_number || '',
-                avatar: profile?.avatar || 'avatar1',
-                isAdmin: profile?.role === 'admin',
-                reviews: [], // This is a limitation
-                avgRating: 0, // This is a limitation
-            });
+        setLoading(true);
+        const currentAuthUser = session?.user ?? null;
+        setAuthUser(currentAuthUser);
+
+        if (currentAuthUser) {
+          await fetchUserProfile(currentAuthUser);
         } else {
-            setUser(null);
+          setUser(null);
         }
         setLoading(false);
       }
     );
+
+    // Also check for initial session
+    const getInitialSession = async () => {
+        setLoading(true);
+        const { data: { session } } = await supabase.auth.getSession();
+        const currentAuthUser = session?.user ?? null;
+        setAuthUser(currentAuthUser);
+        if (currentAuthUser) {
+            await fetchUserProfile(currentAuthUser);
+        }
+        setLoading(false);
+    }
+    
+    getInitialSession();
 
     return () => {
       authListener?.subscription.unsubscribe();
@@ -84,6 +84,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (email: string, password: string) => {
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    // The onAuthStateChange listener will handle setting the user state
     setLoading(false);
     return { error };
   };
@@ -92,6 +93,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
     await supabase.auth.signOut();
     setUser(null);
+    setAuthUser(null);
     setLoading(false);
   };
 
