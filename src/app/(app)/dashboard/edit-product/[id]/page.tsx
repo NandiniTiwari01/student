@@ -11,10 +11,9 @@ import type { Product } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { notFound } from 'next/navigation';
 
-export default function EditProductPage({ params }: { params: { id: string } }) {
+export default function EditProductPage({ params: { id } }: { params: { id: string } }) {
   const [product, setProduct] = useState<Product | null | undefined>(undefined);
   const [isPending, startTransition] = useTransition();
-  const { id } = params;
 
   useEffect(() => {
     startTransition(async () => {
