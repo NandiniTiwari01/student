@@ -43,10 +43,10 @@ export default function ProductCard({ product }: ProductCardProps) {
         </Link>
       </CardHeader>
       <CardContent className="p-4 flex flex-col">
-        <h3 className="font-semibold text-lg truncate flex-grow group-hover:text-primary">
+        <p className="text-sm text-muted-foreground">{product.category}</p>
+        <h3 className="font-semibold text-lg truncate flex-grow group-hover:text-primary mt-1">
             <Link href={`/products/${product.id}`}>{product.name}</Link>
         </h3>
-        <p className="text-sm text-muted-foreground">{product.category}</p>
         <div className="flex justify-between items-center mt-4">
           <p className="text-lg font-bold text-primary">₹{product.price.toFixed(2)}</p>
             <Button asChild size="sm">

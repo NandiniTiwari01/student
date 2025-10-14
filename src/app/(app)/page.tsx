@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { PageTransitionWrapper } from '@/components/page-transition-wrapper';
 import FeaturedProducts from '@/components/products/featured-products';
 import { ShoppingBag, Zap, Shield, Users } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 
 const FeatureCard = ({ icon, title, description, animationDelay }: { icon: React.ReactNode, title: string, description: string, animationDelay?: string }) => {
     return (
@@ -42,9 +42,9 @@ export default function HomePage() {
                     <Button asChild size="lg" className="w-full sm:w-auto">
                         <Link href="/products">Browse Products</Link>
                     </Button>
-                    <Link href="/dashboard/add-product" className="text-sm font-medium text-primary hover:underline">
-                        start selling
-                    </Link>
+                    <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+                        <Link href="/dashboard/add-product">Start Selling</Link>
+                    </Button>
                 </div>
             </div>
         </div>

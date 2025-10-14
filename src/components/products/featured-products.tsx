@@ -6,7 +6,7 @@ export default async function FeaturedProducts() {
   // Show the 4 most recent, unsold products
   const featuredProducts = allProducts
     .filter(p => !p.isSold)
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 4);
 
   if (featuredProducts.length === 0) {
