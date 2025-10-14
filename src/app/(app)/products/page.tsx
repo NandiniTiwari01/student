@@ -26,7 +26,7 @@ export default function AllProductsPage() {
   }, []);
 
   useEffect(() => {
-    let tempProducts = products.filter(p => !p.isSold);
+    let tempProducts = [...products];
 
     if (category !== 'all') {
       tempProducts = tempProducts.filter(p => p.category === category);
@@ -44,23 +44,18 @@ export default function AllProductsPage() {
 
   return (
     <PageTransitionWrapper className="container py-10">
-      <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold font-headline">All Products</h1>
-        <p className="text-lg text-muted-foreground mt-2">Find what you need from our student community.</p>
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-4 mb-8 sticky top-16 bg-background/95 py-4 z-10 backdrop-blur-sm -mx-4 px-4 border-b">
+      <div className="flex flex-col gap-4 mb-8 sticky top-[65px] bg-background/95 pt-4 pb-2 z-10 backdrop-blur-sm -mx-4 px-4 border-b">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
-            placeholder="Search by name or description..."
-            className="pl-10"
+            placeholder="Search products..."
+            className="pl-10 h-11"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
         <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger className="w-full md:w-[200px]">
+          <SelectTrigger className="w-full h-11">
             <SelectValue placeholder="Filter by category" />
           </SelectTrigger>
           <SelectContent>
@@ -73,7 +68,7 @@ export default function AllProductsPage() {
       </div>
 
       {isPending ? (
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2">
             {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="space-y-2">
                     <Skeleton className="h-48 w-full" />
@@ -83,7 +78,7 @@ export default function AllProductsPage() {
             ))}
         </div>
       ) : filteredProducts.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
