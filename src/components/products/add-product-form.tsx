@@ -18,8 +18,9 @@ import {
   FormDescription,
 } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { suggestCategory } from '@/ai/flows/smart-category-suggestion';
+import { suggestDescription } from '@/ai/flows/suggest-description-flow';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -50,9 +51,21 @@ type AddProductFormProps = {
   categories: string[];
 };
 
+// Helper to convert file to data URI
+const fileToDataUri = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+};
+
+
 export default function AddProductForm({ categories }: AddProductFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [isSuggestingCategory, setIsSuggestingCategory] = useState(false);
+  const [isSuggestingDescription, setIsSuggestingDescription] = useState(false);
   const [suggestedCategory, setSuggestedCategory] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
@@ -72,13 +85,14 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
   // Set default whatsapp number when user loads
   useEffect(() => {
     if (user?.phone) {
-        form.setValue('whatsappNumber', user.phone);
+        form.setValue('whatsappNumber', user.phone.replace(/^\+?91/, ''));
     }
   }, [user, form]);
 
   const productName = form.watch('name');
   const productDescription = form.watch('description');
   const imageFile = form.watch('image');
+  const productCategory = form.watch('category');
 
   useEffect(() => {
     if (imageFile && imageFile.length > 0) {
@@ -86,16 +100,15 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
       const objectUrl = URL.createObjectURL(file);
       setPreview(objectUrl);
 
-      // free memory when ever this component is unmounted
       return () => URL.revokeObjectURL(objectUrl);
     }
     setPreview(null);
   }, [imageFile]);
 
 
-  const handleSuggestion = useCallback(() => {
+  const handleCategorySuggestion = useCallback(() => {
     if (productName.length > 3 && productDescription.length > 10) {
-      setIsSuggesting(true);
+      setIsSuggestingCategory(true);
       startTransition(async () => {
         try {
           const result = await suggestCategory({
@@ -107,18 +120,41 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
         } catch (error) {
           console.error('Category suggestion failed:', error);
         } finally {
-          setIsSuggesting(false);
+          setIsSuggestingCategory(false);
         }
       });
     }
   }, [productName, productDescription, categories]);
 
+  const handleDescriptionSuggestion = useCallback(async () => {
+    if (imageFile?.[0] && productCategory) {
+        setIsSuggestingDescription(true);
+        try {
+            const dataUri = await fileToDataUri(imageFile[0]);
+            const result = await suggestDescription({
+                photoDataUri: dataUri,
+                category: productCategory,
+            });
+            if (result.suggestedDescription) {
+                form.setValue('description', result.suggestedDescription, { shouldValidate: true });
+                toast({ title: "Description Suggested!", description: "AI has generated a description for you." });
+            }
+        } catch (error) {
+            console.error('Description suggestion failed:', error);
+            toast({ title: "Suggestion Failed", description: "Could not generate a description.", variant: 'destructive'});
+        } finally {
+            setIsSuggestingDescription(false);
+        }
+    }
+  }, [imageFile, productCategory, form, toast]);
+
+
   useEffect(() => {
     const timer = setTimeout(() => {
-        handleSuggestion();
-    }, 1000); // Debounce
+        handleCategorySuggestion();
+    }, 1000);
     return () => clearTimeout(timer);
-  }, [handleSuggestion]);
+  }, [handleCategorySuggestion]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
@@ -130,7 +166,6 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
         return;
     }
     
-    // Ensure +91 prefix before submitting
     let formattedWhatsappNumber = values.whatsappNumber;
     if (!formattedWhatsappNumber.startsWith('+91')) {
         formattedWhatsappNumber = '+91' + formattedWhatsappNumber.replace(/^\+?91/, '');
@@ -153,7 +188,6 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
         setSuggestedCategory(null);
         setPreview(null);
         router.push('/dashboard');
-        router.refresh();
       } catch (error: any) {
         toast({
           variant: "destructive",
@@ -163,6 +197,8 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
       }
     });
   }
+
+  const canSuggestDescription = productCategory && imageFile?.[0] && !['Textbooks', 'Other'].includes(productCategory);
 
   return (
     <Form {...form}>
@@ -206,7 +242,23 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+                <div className="flex items-center justify-between">
+                    <FormLabel>Description</FormLabel>
+                    <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={handleDescriptionSuggestion}
+                        disabled={!canSuggestDescription || isSuggestingDescription}
+                    >
+                        {isSuggestingDescription ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <Sparkles className="mr-2 h-4 w-4" />
+                        )}
+                        Suggest Description
+                    </Button>
+                </div>
               <FormControl>
                 <Textarea
                   placeholder="e.g., 'Used for one semester, in great condition with no markings.'"
@@ -239,10 +291,10 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             <FormItem>
               <FormLabel>Contact WhatsApp Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="+919876543210" {...field} />
+                <Input type="tel" placeholder="9876543210" {...field} />
               </FormControl>
               <FormDescription>
-                Buyers will use this number to contact you.
+                Buyers will use this number to contact you. No country code needed.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -255,7 +307,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             <FormItem className="space-y-3">
               <FormLabel className="flex items-center gap-2">
                 Category
-                {isSuggesting && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+                {isSuggestingCategory && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
               </FormLabel>
               <FormControl>
                 <RadioGroup
