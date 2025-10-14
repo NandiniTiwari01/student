@@ -33,10 +33,11 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   const [product, setProduct] = useState<Product | null | undefined>(undefined);
   const [seller, setSeller] = useState<User | null | undefined>(undefined);
   const [isPending, startTransition] = useTransition();
+  const id = params.id;
   
   useEffect(() => {
     startTransition(async () => {
-        const fetchedProduct = await getProductById(params.id);
+        const fetchedProduct = await getProductById(id);
         setProduct(fetchedProduct);
         if (fetchedProduct) {
             const fetchedSeller = await getUserById(fetchedProduct.sellerId);
@@ -45,7 +46,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             setProduct(null); // Explicitly set to null if not found
         }
     });
-  }, [params.id]);
+  }, [id]);
 
 
   if (isPending || product === undefined) {
@@ -147,10 +148,6 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                   <div className="flex-1">
                     <p className="font-semibold group-hover:text-primary transition-colors">{seller.name}</p>
                     <p className="text-sm text-muted-foreground">{seller.college}</p>
-                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <Star className="w-4 h-4 fill-primary text-primary" />
-                        <span>{seller.avgRating.toFixed(1)} ({seller.reviews.length} reviews)</span>
-                    </div>
                   </div>
                 </Link>
               </CardContent>
