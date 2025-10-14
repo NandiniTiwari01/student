@@ -39,7 +39,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
               src={imageUrl}
               alt={product.name}
               fill
-              className="object-cover"
+              className="object-contain"
               data-ai-hint={image?.imageHint || 'product image'}
             />
           ) : <div className="bg-muted w-full h-full"/>}
