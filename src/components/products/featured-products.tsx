@@ -1,5 +1,6 @@
 import { getProducts } from '@/lib/data';
 import ProductCard from './product-card';
+import { cn } from '@/lib/utils';
 
 export default async function FeaturedProducts() {
   const allProducts = await getProducts();
@@ -22,7 +23,10 @@ export default async function FeaturedProducts() {
       {featuredProducts.map((product, index) => (
         <div 
           key={product.id} 
-          className="animate-fade-in-up" 
+          className={cn(
+            "animate-fade-in-up",
+            (index === 1 || index === 3) && "md:mt-8"
+          )}
           style={{ animationDelay: `${index * 100}ms` }}
         >
           <ProductCard product={product} />
