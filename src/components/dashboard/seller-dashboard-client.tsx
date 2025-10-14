@@ -32,6 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import Link from "next/link";
 
 type SellerDashboardClientProps = {
   products: Product[];
@@ -121,9 +122,11 @@ export default function SellerDashboardClient({ products: initialProducts }: Sel
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>
-                      <Edit className="mr-2 h-4 w-4" />
-                      <span>Edit</span>
+                    <DropdownMenuItem asChild>
+                      <Link href={`/dashboard/edit-product/${product.id}`}>
+                        <Edit className="mr-2 h-4 w-4" />
+                        <span>Edit</span>
+                      </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleDeleteClick(product)} className="text-destructive focus:text-destructive">
                       <Trash2 className="mr-2 h-4 w-4" />

@@ -66,6 +66,69 @@ export async function addProduct(productData: any, user: User) {
   return { ...productData, image_url: imageUrl, whatsapp_number: whatsappNumber };
 }
 
+export async function updateProduct(productId: string, productData: any, user: User) {
+    if (!user || !user.id) {
+        throw new Error('User data is incomplete. Please log in again.');
+    }
+
+    let imageUrl = productData.currentImageUrl;
+
+    // Check if a new image is being uploaded
+    if (productData.image && productData.image.length > 0) {
+        const imageFile = productData.image[0];
+        
+        // 1. Upload new image
+        const fileExt = imageFile.name.split('.').pop();
+        const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage
+            .from('product_images')
+            .upload(fileName, imageFile);
+
+        if (uploadError) {
+            console.error('Error uploading new image:', uploadError);
+            throw new Error(`New image upload failed: ${uploadError.message}`);
+        }
+
+        // 2. Get new public URL
+        const { data: urlData } = supabase.storage.from('product_images').getPublicUrl(fileName);
+        if (!urlData) {
+            throw new Error('Could not get public URL for the new image.');
+        }
+        imageUrl = urlData.publicUrl;
+
+        // Optionally: Delete old image from storage if it's not a placeholder
+        const oldImage = await getProductById(productId);
+        if (oldImage && oldImage.imageId.includes('supabase.co')) {
+            const oldFileName = oldImage.imageId.split('/').pop();
+            if(oldFileName) {
+                // We can ignore the error if old file deletion fails
+                await supabase.storage.from('product_images').remove([`${user.id}/${oldFileName}`]);
+            }
+        }
+    }
+
+    // 3. Update product data in the 'products' table
+    const { error: updateError } = await supabase
+        .from('products')
+        .update({
+            product_name: productData.name,
+            description: productData.description,
+            price: productData.price,
+            category: productData.category,
+            image_url: imageUrl, // Use new or existing image URL
+        })
+        .eq('id', productId)
+        .eq('seller_id', user.id); // Ensure only the owner can update
+
+    if (updateError) {
+        console.error('Error updating product:', updateError);
+        throw new Error(`Failed to update product: ${updateError.message}`);
+    }
+
+    return { ...productData, image_url: imageUrl };
+}
+
+
 export async function getProducts(options: { sellerId?: string } = {}): Promise<Product[]> {
   try {
     let query = supabase.from('products').select('*');
