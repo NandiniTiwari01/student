@@ -27,6 +27,7 @@ import { useRouter } from 'next/navigation';
 import { addProduct } from '@/lib/data';
 import { useAuth } from '@/context/auth-context';
 import Image from 'next/image';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
@@ -207,6 +208,25 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
   }
 
   const canSuggestDescription = productCategory && imageFile?.[0] && !['Textbooks', 'Other'].includes(productCategory);
+  const suggestionDisabled = !canSuggestDescription || isSuggestingDescription;
+  const showTooltip = !productCategory && imageFile?.[0];
+
+  const suggestDescriptionButton = (
+    <Button 
+        type="button" 
+        variant="outline" 
+        size="sm" 
+        onClick={handleDescriptionSuggestion}
+        disabled={suggestionDisabled}
+    >
+        {isSuggestingDescription ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+            <Sparkles className="mr-2 h-4 w-4" />
+        )}
+        Suggest Description
+    </Button>
+  );
 
   return (
     <Form {...form}>
@@ -252,20 +272,18 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             <FormItem>
                 <div className="flex items-center justify-between">
                     <FormLabel>Description</FormLabel>
-                    <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={handleDescriptionSuggestion}
-                        disabled={!canSuggestDescription || isSuggestingDescription}
-                    >
-                        {isSuggestingDescription ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                            <Sparkles className="mr-2 h-4 w-4" />
-                        )}
-                        Suggest Description
-                    </Button>
+                    <TooltipProvider>
+                        <Tooltip open={showTooltip ? true : undefined} delayDuration={100}>
+                            <TooltipTrigger asChild>
+                                <span tabIndex={0}>
+                                    {suggestDescriptionButton}
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Please select a category first.</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                 </div>
               <FormControl>
                 <Textarea
@@ -355,5 +373,3 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
     </Form>
   );
 }
-
-    
