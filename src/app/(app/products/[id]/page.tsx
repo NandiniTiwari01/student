@@ -30,11 +30,10 @@ const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
   );
 
-export default function ProductDetailPage({ params }: { params: { id: string } }) {
+export default function ProductDetailPage({ params: { id } }: { params: { id: string } }) {
   const [product, setProduct] = useState<Product | null | undefined>(undefined);
   const [seller, setSeller] = useState<User | null | undefined>(undefined);
   const [isPending, startTransition] = useTransition();
-  const id = params.id;
   
   useEffect(() => {
     startTransition(async () => {

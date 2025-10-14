@@ -2,11 +2,10 @@ import { getUserById, getProducts } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { PageTransitionWrapper } from '@/components/page-transition-wrapper';
 import SellerPublicProfile from '@/components/user/seller-public-profile';
-import ReviewList from '@/components/user/review-list';
-import ReviewForm from '@/components/user/review-form';
+import ProductCard from '@/components/products/product-card';
 
-export default async function SellerProfilePage({ params }: { params: { id: string } }) {
-  const seller = await getUserById(params.id);
+export default async function SellerProfilePage({ params: { id } }: { params: { id: string } }) {
+  const seller = await getUserById(id);
   
   if (!seller) {
     notFound();
@@ -14,9 +13,6 @@ export default async function SellerProfilePage({ params }: { params: { id: stri
   
   const sellerProducts = (await getProducts({ sellerId: seller.id })).filter(p => !p.isSold);
   
-  // Mock logged-in user to check if they can review
-  const loggedInUserId = 'user2';
-
   return (
     <PageTransitionWrapper className="container py-10">
       <div className="grid lg:grid-cols-3 gap-12">
@@ -25,21 +21,11 @@ export default async function SellerProfilePage({ params }: { params: { id: stri
         </div>
         <div className="lg:col-span-2 space-y-12">
             <div>
-                <h2 className="text-2xl font-bold font-headline mb-4">Reviews</h2>
-                {loggedInUserId !== seller.id && (
-                  <div className="mb-8">
-                    <ReviewForm sellerId={seller.id} />
-                  </div>
-                )}
-                <ReviewList reviews={seller.reviews} />
-            </div>
-            <div>
                 <h2 className="text-2xl font-bold font-headline mb-4">Items for Sale</h2>
-                {/* This will be replaced by the product grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     {sellerProducts.length > 0 ? (
                         sellerProducts.map(product => (
-                            <div key={product.id}>{/* Placeholder for ProductCard */}</div>
+                            <ProductCard key={product.id} product={product} />
                         ))
                     ) : (
                         <p className="text-muted-foreground col-span-full">This seller has no items for sale right now.</p>
