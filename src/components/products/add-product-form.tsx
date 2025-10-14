@@ -78,14 +78,18 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
       name: '',
       description: '',
       price: 0,
-      whatsappNumber: user?.phone || '',
+      whatsappNumber: '',
     },
   });
 
   // Set default whatsapp number when user loads
   useEffect(() => {
     if (user?.phone) {
-        form.setValue('whatsappNumber', user.phone.replace(/^\+?91/, ''));
+        let phone = user.phone;
+        if (!phone.startsWith('+91')) {
+            phone = '+91' + phone;
+        }
+        form.setValue('whatsappNumber', phone);
     }
   }, [user, form]);
 
@@ -138,6 +142,8 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             if (result.suggestedDescription) {
                 form.setValue('description', result.suggestedDescription, { shouldValidate: true });
                 toast({ title: "Description Suggested!", description: "AI has generated a description for you." });
+            } else {
+                toast({ title: "Suggestion Skipped", description: "AI does not generate descriptions for this category.", variant: 'destructive'});
             }
         } catch (error) {
             console.error('Description suggestion failed:', error);
@@ -198,7 +204,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
     });
   }
 
-  const canSuggestDescription = productCategory && imageFile?.[0] && !['Textbooks', 'Other'].includes(productCategory);
+  const canSuggestDescription = productCategory && imageFile?.[0];
 
   return (
     <Form {...form}>
@@ -291,10 +297,10 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             <FormItem>
               <FormLabel>Contact WhatsApp Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="9876543210" {...field} />
+                <Input type="tel" placeholder="+919876543210" {...field} />
               </FormControl>
               <FormDescription>
-                Buyers will use this number to contact you. No country code needed.
+                Buyers will use this number to contact you. Use format: +91XXXXXXXXXX.
               </FormDescription>
               <FormMessage />
             </FormItem>
