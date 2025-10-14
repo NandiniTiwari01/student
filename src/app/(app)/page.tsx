@@ -33,7 +33,7 @@ export default function HomePage() {
                 <div className="p-3 rounded-full bg-primary/10">
                     <ShoppingBag className="h-10 w-10 text-primary" />
                 </div>
-                <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight font-headline">
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary/80 to-primary">
                     Welcome to Student Bazar
                 </h1>
                 <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
