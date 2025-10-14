@@ -122,8 +122,6 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             availableCategories: categories,
           });
           setSuggestedCategory(result.suggestedCategory);
-          // Automatically select the suggested category
-          form.setValue('category', result.suggestedCategory, { shouldValidate: true });
         } catch (error) {
           console.error('Category suggestion failed:', error);
         } finally {
@@ -131,7 +129,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
         }
       });
     }
-  }, [productName, productDescription, categories, form]);
+  }, [productName, productDescription, categories]);
 
   const handleDescriptionSuggestion = useCallback(async () => {
     if (imageFile?.[0] && productCategory) {
@@ -353,7 +351,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
                         )}
                       >
                         {category}
-                        {suggestedCategory === category && field.value === category && (
+                        {suggestedCategory === category && (
                           <span className="text-xs text-primary/80 ml-1">(Suggested)</span>
                         )}
                       </FormLabel>
