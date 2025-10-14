@@ -3,23 +3,18 @@ import { Button } from '@/components/ui/button';
 import { PageTransitionWrapper } from '@/components/page-transition-wrapper';
 import FeaturedProducts from '@/components/products/featured-products';
 import { ShoppingBag, Zap, Shield, Users } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
-const FeatureCard = ({ icon, title, description, animationDelay, animationDuration }: { icon: React.ReactNode, title: string, description: string, animationDelay?: string, animationDuration?: string }) => {
+const FeatureCard = ({ icon, title, description, animationDelay }: { icon: React.ReactNode, title: string, description: string, animationDelay?: string }) => {
     return (
-        <div className="relative group overflow-hidden rounded-2xl" style={{ animationDelay }}>
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent group-hover:from-primary/20 transition-all duration-500"></div>
-            <Card 
-                className="h-full bg-card/50 p-6 flex flex-col items-center text-center transition-all duration-500 group-hover:bg-card/80 animate-border-glow"
-                style={{ animationDuration }}
-            >
-                <div className="mb-4 text-primary">{icon}</div>
-                <h3 className="text-xl font-bold font-headline mb-2">{title}</h3>
-                <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <p className="text-foreground text-center">{description}</p>
-                </div>
-            </Card>
-        </div>
+        <Card 
+            className="h-full bg-card/50 p-6 flex flex-col items-center text-center transition-all duration-500 hover:-translate-y-2 animate-border-glow"
+            style={{ animationDelay }}
+        >
+            <div className="mb-4 text-primary">{icon}</div>
+            <h3 className="text-xl font-bold font-headline mb-2">{title}</h3>
+            <p className="text-muted-foreground">{description}</p>
+        </Card>
     )
 }
 
@@ -28,30 +23,28 @@ export default function HomePage() {
     <PageTransitionWrapper>
       {/* Hero Section */}
       <section 
-        className="relative w-full min-h-[80vh] flex items-center justify-center overflow-hidden py-20 md:py-32"
+        className="w-full min-h-[60vh] flex items-center justify-center py-20 md:py-32"
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-background via-card to-background animate-gradient-shift -z-10" />
-
         <div className="container px-4">
             <div 
-                className="mx-auto max-w-3xl flex flex-col items-center gap-6 text-center bg-black/20 backdrop-blur-md border border-primary/20 rounded-2xl p-8 md:p-12 shadow-2xl shadow-primary/10 animate-fade-in-up"
+                className="mx-auto max-w-3xl flex flex-col items-center gap-6 text-center animate-fade-in-up"
             >
-                <div className="p-3 rounded-full bg-primary/10 animate-pulse-glow" style={{ animationDuration: '3s' }}>
+                <div className="p-3 rounded-full bg-primary/10">
                     <ShoppingBag className="h-10 w-10 text-primary" />
                 </div>
-                <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight font-headline bg-gradient-to-r from-primary via-amber-300 to-primary bg-clip-text text-transparent">
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight font-headline">
                     Welcome to Student Bazar
                 </h1>
                 <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
                     Your campus marketplace for buying and selling everything students need.
                 </p>
-                <div className="flex flex-col sm:flex-row justify-center gap-4 mt-4 w-full sm:w-auto">
-                    <Button asChild size="lg" className="animate-pulse-glow transition-transform hover:-translate-y-1 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mt-4 w-full sm:w-auto">
+                    <Button asChild size="lg" className="w-full sm:w-auto">
                         <Link href="/products">Browse Products</Link>
                     </Button>
-                    <Button asChild size="lg" variant="outline" className="transition-transform hover:-translate-y-1 w-full sm:w-auto">
-                        <Link href="/dashboard/add-product">Start Selling</Link>
-                    </Button>
+                    <Link href="/dashboard/add-product" className="text-sm font-medium text-primary hover:underline">
+                        start selling
+                    </Link>
                 </div>
             </div>
         </div>
@@ -71,20 +64,20 @@ export default function HomePage() {
            <FeatureCard 
                 icon={<Zap size={40} />}
                 title="Fast & Easy"
-                description="List your products in minutes with our AI-powered form. Snag great deals from fellow students effortlessly."
-                animationDuration="4s"
+                description="List your products in minutes and connect with buyers instantly through WhatsApp."
+                animationDelay="100ms"
            />
             <FeatureCard 
                 icon={<Shield size={40} />}
                 title="Safe & Secure"
-                description="Verified student profiles and direct communication through WhatsApp ensure trustworthy transactions."
-                animationDuration="5s"
+                description="Trade with fellow students from your campus in a trusted environment."
+                animationDelay="200ms"
            />
            <FeatureCard 
                 icon={<Users size={40} />}
                 title="Campus Community"
-                description="Built exclusively for students. Find what you need right on campus, from people you know."
-                animationDuration="6s"
+                description="Built for students, by students. Support your campus community."
+                animationDelay="300ms"
            />
         </div>
       </section>

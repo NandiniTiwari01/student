@@ -14,7 +14,7 @@ import {
 import Link from 'next/link';
 import { useAuth } from '@/context/auth-context';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { LogOut, LayoutDashboard, UserCircle, LogIn } from 'lucide-react';
+import { LogOut, LayoutDashboard, UserCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function UserNav() {
@@ -29,19 +29,14 @@ export default function UserNav() {
   const userAvatar = PlaceHolderImages.find(img => img.id === user?.avatar);
 
   if (loading) {
-    return <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />;
+    return <div className="h-8 w-24 rounded-md bg-muted animate-pulse" />;
   }
 
   if (!user) {
     return (
-      <div className="flex items-center gap-2">
-        <Button asChild variant="ghost">
-          <Link href="/login">Login</Link>
-        </Button>
-        <Button asChild>
-          <Link href="/signup">Sign Up</Link>
-        </Button>
-      </div>
+      <Button asChild>
+        <Link href="/login">Login / Register</Link>
+      </Button>
     );
   }
 

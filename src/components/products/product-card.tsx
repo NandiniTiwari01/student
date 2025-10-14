@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { Product } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Button } from '../ui/button';
+import { ShoppingBag } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -16,9 +18,9 @@ export default function ProductCard({ product }: ProductCardProps) {
   const imageUrl = isUrl ? product.imageId : image?.imageUrl;
 
   return (
-    <Link href={`/products/${product.id}`} className="group block">
-      <Card className="h-full overflow-hidden transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-lg group-hover:shadow-primary/20">
-        <CardHeader className="p-0">
+    <Card className="h-full overflow-hidden transition-all duration-300 hover:-translate-y-2 group hover:shadow-lg hover:shadow-primary/20 bg-card/50">
+      <CardHeader className="p-0">
+        <Link href={`/products/${product.id}`} className="block">
           <div className="relative h-48 w-full">
             {imageUrl ? (
               <Image
@@ -38,16 +40,23 @@ export default function ProductCard({ product }: ProductCardProps) {
               <Badge variant="destructive" className="absolute top-2 right-2">SOLD</Badge>
             )}
           </div>
-        </CardHeader>
-        <CardContent className="p-4 flex flex-col h-[calc(100%-12rem)]">
-          <div className="flex justify-between items-start mb-2">
-            <Badge variant="secondary">{product.category}</Badge>
-            <p className="text-lg font-bold text-primary">₹{product.price.toFixed(2)}</p>
-          </div>
-          <h3 className="font-semibold text-lg truncate flex-grow">{product.name}</h3>
-          <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
-        </CardContent>
-      </Card>
-    </Link>
+        </Link>
+      </CardHeader>
+      <CardContent className="p-4 flex flex-col">
+        <h3 className="font-semibold text-lg truncate flex-grow group-hover:text-primary">
+            <Link href={`/products/${product.id}`}>{product.name}</Link>
+        </h3>
+        <p className="text-sm text-muted-foreground">{product.category}</p>
+        <div className="flex justify-between items-center mt-4">
+          <p className="text-lg font-bold text-primary">₹{product.price.toFixed(2)}</p>
+            <Button asChild size="sm">
+                <Link href={`/products/${product.id}`}>
+                    <ShoppingBag className="mr-2 h-4 w-4" />
+                    Buy Now
+                </Link>
+            </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
