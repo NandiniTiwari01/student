@@ -23,7 +23,7 @@ export default function HomePage() {
     <PageTransitionWrapper>
       {/* Hero Section */}
       <section 
-        className="w-full min-h-[60vh] flex items-center justify-center py-20 md:py-32"
+        className="w-full flex items-center justify-center py-16 md:py-24"
       >
         <div className="container px-4">
             <div 
