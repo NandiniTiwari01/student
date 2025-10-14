@@ -17,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useAuth } from '@/context/auth-context';
+import { supabase } from '@/lib/supabaseClient';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -29,7 +29,6 @@ export function SignupForm() {
   const { toast } = useToast();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const { login } = useAuth();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -42,19 +41,44 @@ export function SignupForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     startTransition(async () => {
-      // Mock signup and login logic
-      console.log('Signing up with:', values);
-      
-      // In a real app, you would create the user, then log them in.
-      // Here, we'll just log them in as a default user.
-      await login('user1');
-
-      toast({
-        title: 'Account Created!',
-        description: "Welcome to Student Bazar!",
+      const { data, error } = await supabase.auth.signUp({
+        email: values.email,
+        password: values.password,
+        options: {
+          data: {
+            display_name: values.name,
+          },
+        },
       });
-      router.push('/dashboard');
-      router.refresh();
+
+      if (error) {
+        toast({
+          variant: 'destructive',
+          title: 'Signup Failed',
+          description: error.message,
+        });
+      } else if (data.user) {
+        // Now also update the profiles table
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .update({ display_name: values.name })
+          .eq('id', data.user.id)
+
+        if(profileError) {
+             toast({
+              variant: 'destructive',
+              title: 'Signup Incomplete',
+              description: `Account created, but failed to set display name: ${profileError.message}`,
+            });
+        } else {
+            toast({
+              title: 'Account Created!',
+              description: "Welcome to Student Bazar! Please check your email to verify your account.",
+            });
+            router.push('/dashboard');
+            router.refresh();
+        }
+      }
     });
   }
 

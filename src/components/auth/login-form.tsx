@@ -40,18 +40,22 @@ export function LoginForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     startTransition(async () => {
-      // Mock login logic by trying to log in with a hardcoded user ID
-      // In a real app, you would send credentials to a server
-      const userIdToLogin = values.email === 'admin@studentbazar.com' ? 'admin' : 'user1';
+      const { error } = await login(values.email, values.password);
 
-      await login(userIdToLogin);
-
-      toast({
-        title: 'Login Successful',
-        description: "Welcome back!",
-      });
-      router.push('/dashboard');
-      router.refresh(); // To update server components with new auth state
+      if (error) {
+        toast({
+          variant: "destructive",
+          title: 'Login Failed',
+          description: error.message,
+        });
+      } else {
+        toast({
+          title: 'Login Successful',
+          description: "Welcome back!",
+        });
+        router.push('/dashboard');
+        router.refresh();
+      }
     });
   }
 
