@@ -40,6 +40,26 @@ CREATE TABLE IF NOT EXISTS public.products (
 );
 
 -- ============================================
+-- TRIGGER FUNCTION FOR NEW USER PROFILES
+-- ============================================
+
+-- Function to create a new profile for a new user
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.profiles (id, role, display_name)
+  VALUES (new.id, 'buyer', new.raw_user_meta_data->>'name');
+  RETURN new;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Trigger to call the function when a new user is created in auth.users
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
+
+
+-- ============================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- ============================================
 
@@ -108,12 +128,16 @@ CREATE POLICY "profiles_update_own"
   TO authenticated
   USING (auth.uid() = id);
 
--- Policy: Users can view their own profile
-CREATE POLICY "profiles_select_own"
+-- Policy: Users can view their own profile and public profiles
+CREATE POLICY "profiles_select_own_and_public"
   ON public.profiles
   FOR SELECT
   TO authenticated
-  USING (auth.uid() = id);
+  USING (auth.uid() = id OR role = 'seller');
+
+-- Policy for public read access for debugging (can be removed in production)
+-- CREATE POLICY "public_read_for_debugging" ON public.profiles FOR SELECT USING (true);
+
 
 -- ============================================
 -- STORAGE BUCKET SETUP
@@ -140,7 +164,6 @@ CREATE POLICY "authenticated_can_upload"
 CREATE POLICY "public_can_read"
   ON storage.objects
   FOR SELECT
-  TO public
   USING (bucket_id = 'product_images');
 
 -- Storage policy: Users can update/delete their own uploads
@@ -184,9 +207,7 @@ CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
 -- Your Student Bazar database is now ready!
 -- 
 -- Next steps:
--- 1. Create the 'product_images' storage bucket in Supabase Dashboard (Storage > New bucket)
--- 2. Make sure the bucket is set to PUBLIC
--- 3. Set your environment variables in your app (.env file):
---    VITE_SUPABASE_URL=your_supabase_url
---    VITE_SUPABASE_ANON_KEY=your_anon_key
--- 4. Run your React app and start using Student Bazar!
+-- 1. If you haven't already, create the 'product_images' storage bucket in Supabase Dashboard and make it PUBLIC.
+-- 2. Run this updated SQL script in your Supabase SQL Editor.
+-- 3. Set your environment variables in your app (.env file).
+-- 4. Try signing up a new user!
