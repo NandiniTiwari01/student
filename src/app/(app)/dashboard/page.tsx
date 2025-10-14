@@ -1,15 +1,29 @@
+'use client';
+
+import { useState, useEffect, useTransition } from 'react';
 import { getProducts } from "@/lib/data";
+import type { Product } from '@/lib/types';
 import { PageTransitionWrapper } from "@/components/page-transition-wrapper";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Loader2 } from "lucide-react";
 import SellerDashboardClient from "@/components/dashboard/seller-dashboard-client";
+import { useAuth } from '@/context/auth-context';
+import { Skeleton } from '@/components/ui/skeleton';
 
-// This is a mock. In a real app, you'd get the current user's ID from the session.
-const MOCK_USER_ID = 'user1';
+export default function DashboardPage() {
+  const { user } = useAuth();
+  const [userProducts, setUserProducts] = useState<Product[]>([]);
+  const [isPending, startTransition] = useTransition();
 
-export default async function DashboardPage() {
-  const userProducts = await getProducts({ sellerId: MOCK_USER_ID });
+  useEffect(() => {
+    if (user?.id) {
+      startTransition(async () => {
+        const products = await getProducts({ sellerId: user.id });
+        setUserProducts(products);
+      });
+    }
+  }, [user]);
 
   return (
     <PageTransitionWrapper className="container py-10">
@@ -25,7 +39,19 @@ export default async function DashboardPage() {
           </Link>
         </Button>
       </div>
-      <SellerDashboardClient products={userProducts} />
+      
+      {isPending ? (
+        <div className="rounded-lg border mt-4 p-4">
+            <div className="space-y-4">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+            </div>
+        </div>
+      ) : (
+        <SellerDashboardClient products={userProducts} />
+      )}
+
     </PageTransitionWrapper>
   );
 }
