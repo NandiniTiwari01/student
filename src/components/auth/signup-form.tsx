@@ -25,7 +25,7 @@ const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Please enter a valid email address.'),
   password: z.string().min(8, 'Password must be at least 8 characters.'),
-  phone: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid Indian phone number.'),
+  phone: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian phone number.'),
   college: z.string().min(3, 'College name is required.'),
 });
 

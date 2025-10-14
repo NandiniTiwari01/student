@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -30,7 +31,7 @@ import { useRouter } from 'next/navigation';
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   college: z.string().min(3, 'College name is required.'),
-  phone: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid Indian phone number (10 digits).'),
+  phone: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian phone number.'),
   avatar: z.string().min(1, 'Please select an avatar.'),
 });
 
@@ -63,7 +64,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
     // Prepend +91 if not present
     let phone = values.phone;
     if (!phone.startsWith('+91')) {
-      phone = '+91' + phone.replace(/^\+91/, '');
+      phone = '+91' + phone.replace(/^\+?91/, '');
     }
 
 

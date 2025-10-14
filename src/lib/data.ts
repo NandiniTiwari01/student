@@ -71,7 +71,7 @@ export async function updateProduct(productId: string, productData: any, user: U
         throw new Error('User data is incomplete. Please log in again.');
     }
 
-    let imageUrl = productData.currentImageUrl;
+    let imageUrl = product.imageId; 
 
     // Check if a new image is being uploaded
     if (productData.image && productData.image.length > 0) {
@@ -182,7 +182,7 @@ export async function getProductById(id: string): Promise<Product | undefined> {
       .single();
 
     if (error || !data) {
-      console.error('Error fetching product by id:', error);
+      // console.error('Error fetching product by id:', error); // Hide console error for not found
       return undefined;
     }
     
@@ -206,8 +206,25 @@ export async function getProductById(id: string): Promise<Product | undefined> {
 // --- Users ---
 
 export async function getUsers(): Promise<User[]> {
-    // This is not implemented and will return an empty array.
-    return [];
+    try {
+        const { data, error } = await supabase.from('profiles').select('*');
+        if (error) {
+            console.error('Error fetching users:', error);
+            return [];
+        }
+        return data.map((u: any) => ({
+            id: u.id,
+            name: u.display_name || 'Unknown User',
+            email: `user-${u.id.substring(0,5)}@example.com`, // Mock email
+            college: u.college || 'Some College',
+            phone: u.phone_number || '',
+            avatar: u.avatar || 'avatar1',
+            isAdmin: u.role === 'admin'
+        }));
+    } catch(e) {
+        console.error(e);
+        return [];
+    }
 }
 
 export async function getUserById(id: string): Promise<User | undefined> {

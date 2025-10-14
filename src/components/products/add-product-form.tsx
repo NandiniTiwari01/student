@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition, useEffect, useCallback } from 'react';
@@ -34,7 +35,7 @@ const formSchema = z.object({
   description: z.string().min(10, 'Description must be at least 10 characters.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
   category: z.string({ required_error: 'Please select a category.' }),
-  whatsappNumber: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid Indian mobile number.'),
+  whatsappNumber: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian mobile number.'),
   image: z
     .any()
     .refine((files) => files?.length == 1, "Image is required.")
@@ -128,10 +129,21 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
         });
         return;
     }
+    
+    // Ensure +91 prefix before submitting
+    let formattedWhatsappNumber = values.whatsappNumber;
+    if (!formattedWhatsappNumber.startsWith('+91')) {
+        formattedWhatsappNumber = '+91' + formattedWhatsappNumber.replace(/^\+?91/, '');
+    }
+
+    const submissionValues = {
+        ...values,
+        whatsappNumber: formattedWhatsappNumber,
+    };
 
     startTransition(async () => {
       try {
-        await addProduct(values, user);
+        await addProduct(submissionValues, user);
         
         toast({
           title: 'Product Listed!',
