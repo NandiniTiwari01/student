@@ -30,7 +30,7 @@ import { useRouter } from 'next/navigation';
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   college: z.string().min(3, 'College name is required.'),
-  phone: z.string().regex(/^\d{10,15}$/, 'Please enter a valid phone number (10-15 digits).'),
+  phone: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid Indian phone number (10 digits).'),
   avatar: z.string().min(1, 'Please select an avatar.'),
 });
 
@@ -59,13 +59,21 @@ export default function ProfileForm({ user }: ProfileFormProps) {
         toast({ title: 'You must be logged in', variant: 'destructive' });
         return;
     }
+    
+    // Prepend +91 if not present
+    let phone = values.phone;
+    if (!phone.startsWith('+91')) {
+      phone = '+91' + phone.replace(/^\+91/, '');
+    }
+
+
     startTransition(async () => {
       const { error } = await supabase
         .from('profiles')
         .update({
             display_name: values.name,
             college: values.college,
-            phone_number: values.phone,
+            phone_number: phone,
             avatar: values.avatar,
         })
         .eq('id', auth.id);
@@ -90,6 +98,43 @@ export default function ProfileForm({ user }: ProfileFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <FormField
+          control={form.control}
+          name="avatar"
+          render={({ field }) => (
+            <FormItem className="space-y-3">
+              <FormLabel>Select Avatar</FormLabel>
+              <FormControl>
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  className="grid grid-cols-4 gap-4"
+                >
+                  {AVATARS.map((avatarConst) => {
+                    const avatarImg = PlaceHolderImages.find(p => p.id === avatarConst.id);
+                    return (
+                      <FormItem key={avatarConst.id} className="flex justify-center">
+                        <FormControl>
+                          <RadioGroupItem value={avatarConst.id} className="sr-only" />
+                        </FormControl>
+                        <FormLabel className={cn(
+                          "cursor-pointer rounded-full border-4 border-transparent ring-2 ring-transparent transition-all hover:ring-primary/50",
+                          field.value === avatarConst.id && "ring-primary border-primary/20"
+                        )}>
+                          <div className="relative h-20 w-20 overflow-hidden rounded-full">
+                            {avatarImg && <Image src={avatarImg.imageUrl} alt={avatarConst.name} fill className="object-cover" data-ai-hint={avatarImg.imageHint}/>}
+                          </div>
+                        </FormLabel>
+                      </FormItem>
+                    )
+                  })}
+                </RadioGroup>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
         <FormField
           control={form.control}
           name="name"
@@ -121,55 +166,18 @@ export default function ProfileForm({ user }: ProfileFormProps) {
           name="phone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>WhatsApp Number</FormLabel>
+              <FormLabel>WhatsApp Phone Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="1234567890" {...field} />
+                <Input type="tel" placeholder="+919876543210" {...field} />
               </FormControl>
               <FormDescription>
-                Used for buyers to contact you. No country code needed.
+                Buyers will use this to contact you via WhatsApp.
               </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="avatar"
-          render={({ field }) => (
-            <FormItem className="space-y-3">
-              <FormLabel>Select Avatar</FormLabel>
-              <FormControl>
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                  className="grid grid-cols-3 sm:grid-cols-6 gap-4"
-                >
-                  {AVATARS.map((avatarConst) => {
-                    const avatarImg = PlaceHolderImages.find(p => p.id === avatarConst.id);
-                    return (
-                      <FormItem key={avatarConst.id}>
-                        <FormControl>
-                          <RadioGroupItem value={avatarConst.id} className="sr-only" />
-                        </FormControl>
-                        <FormLabel className={cn(
-                          "cursor-pointer rounded-full border-4 border-transparent ring-2 ring-transparent transition-all",
-                          field.value === avatarConst.id && "ring-primary"
-                        )}>
-                          <div className="relative h-20 w-20 overflow-hidden rounded-full">
-                            {avatarImg && <Image src={avatarImg.imageUrl} alt={avatarConst.name} fill className="object-cover" data-ai-hint={avatarImg.imageHint}/>}
-                          </div>
-                        </FormLabel>
-                      </FormItem>
-                    )
-                  })}
-                </RadioGroup>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <Button type="submit" disabled={isPending} className="w-full">
+        <Button type="submit" disabled={isPending} className="w-full" size="lg">
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Save Changes
         </Button>

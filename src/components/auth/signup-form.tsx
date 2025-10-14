@@ -24,7 +24,7 @@ const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Please enter a valid email address.'),
   password: z.string().min(8, 'Password must be at least 8 characters.'),
-  phone: z.string().regex(/^\d{10,15}$/, 'Please enter a valid phone number (10-15 digits).'),
+  phone: z.string().regex(/^(?:\+91)?[6-9]\d{9}$/, 'Please enter a valid Indian phone number.'),
   college: z.string().min(3, 'College name is required.'),
 });
 
@@ -46,13 +46,18 @@ export function SignupForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     startTransition(async () => {
+      let phone = values.phone;
+      if (!phone.startsWith('+91')) {
+          phone = '+91' + phone;
+      }
+        
       const { data, error } = await supabase.auth.signUp({
         email: values.email,
         password: values.password,
         options: {
           data: {
             display_name: values.name,
-            phone_number: values.phone,
+            phone_number: phone,
             college: values.college,
             avatar: `avatar${Math.ceil(Math.random() * 6)}`
           },
@@ -130,7 +135,7 @@ export function SignupForm() {
             <FormItem>
               <FormLabel>WhatsApp Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="1234567890" {...field} />
+                <Input type="tel" placeholder="9876543210" {...field} />
               </FormControl>
               <FormDescription>
                 No country code needed. Buyers will contact you on this number.
