@@ -204,7 +204,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
     });
   }
 
-  const canSuggestDescription = productCategory && imageFile?.[0];
+  const canSuggestDescription = productCategory && imageFile?.[0] && !['Textbooks', 'Other'].includes(productCategory);
 
   return (
     <Form {...form}>
