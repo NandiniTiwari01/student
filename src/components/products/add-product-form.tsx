@@ -121,6 +121,8 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
             availableCategories: categories,
           });
           setSuggestedCategory(result.suggestedCategory);
+          // Automatically select the suggested category
+          form.setValue('category', result.suggestedCategory, { shouldValidate: true });
         } catch (error) {
           console.error('Category suggestion failed:', error);
         } finally {
@@ -128,7 +130,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
         }
       });
     }
-  }, [productName, productDescription, categories]);
+  }, [productName, productDescription, categories, form]);
 
   const handleDescriptionSuggestion = useCallback(async () => {
     if (imageFile?.[0] && productCategory) {
@@ -318,7 +320,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
               <FormControl>
                 <RadioGroup
                   onValueChange={field.onChange}
-                  defaultValue={field.value}
+                  value={field.value}
                   className="grid grid-cols-2 gap-4"
                 >
                   {categories.map((category) => (
@@ -333,7 +335,7 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
                         )}
                       >
                         {category}
-                        {suggestedCategory === category && (
+                        {suggestedCategory === category && field.value === category && (
                           <span className="text-xs text-primary/80 ml-1">(Suggested)</span>
                         )}
                       </FormLabel>
@@ -353,3 +355,5 @@ export default function AddProductForm({ categories }: AddProductFormProps) {
     </Form>
   );
 }
+
+    
